@@ -345,6 +345,30 @@
             ✨ استخلاص تلقائي من Word وPDF وExcel والصور (JPG/PNG)
           </span>
         </div>
+        <!-- Optional Uploads Notice & Desired Reports Selector -->
+        <div class="mt-3 pt-3 border-t border-amber-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="text-amber-950 font-bold">
+            ✓ جميع خانات الرفع <strong>اختيارية</strong> — ارفع فقط ما تحتاجه للتقرير المطلوب، أو تخطَّ الرفع مباشرةً:
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-amber-300 cursor-pointer font-bold text-[#1E3A5F]">
+              <input type="checkbox" class="report-opt-cb accent-[#1E3A5F]" value="course" checked />
+              <span>١. تقرير المقرر</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-amber-300 cursor-pointer font-bold text-[#1E3A5F]">
+              <input type="checkbox" class="report-opt-cb accent-[#1E3A5F]" value="clo" checked />
+              <span>٢. قياس النواتج</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-amber-300 cursor-pointer font-bold text-[#1E3A5F]">
+              <input type="checkbox" class="report-opt-cb accent-[#1E3A5F]" value="eval" checked />
+              <span>٣. تقييم المقرر</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-amber-300 cursor-pointer font-bold text-[#1E3A5F]">
+              <input type="checkbox" class="report-opt-cb accent-[#1E3A5F]" value="evidence" checked />
+              <span>٤. النماذج والشواهد</span>
+            </label>
+          </div>
+        </div>
         <div id="autoExtractSummaryBar" class="mt-3 pt-3 border-t border-amber-200/80 grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
           <div class="bg-white/90 rounded-lg px-2.5 py-1.5 border border-amber-200">
             <span class="text-slate-500 block text-[11px]">المقرر المستخلص</span>
@@ -373,7 +397,7 @@
       <div class="bg-white rounded-2xl p-5 border-2 border-sky-200 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-sky-100 text-[#1E3A5F]">أولًا: توصيف المقرر</span>
+            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-sky-100 text-[#1E3A5F]">أولًا: توصيف المقرر (اختياري)</span>
             <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">✓ نموذج تقرير المقرر المعتمد (TP-154) مدمج تلقائيًا في النظام</span>
           </div>
           <span id="specStatusBadge" class="text-xs text-slate-400 font-semibold">لم يُرفع بعد</span>
@@ -392,7 +416,7 @@
         <!-- 3A. Results / Grades (Multiple Files Supported) -->
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">ثانيًا (أ): ملفات النتائج</span>
+            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">ثانيًا (أ): ملفات النتائج (اختياري)</span>
             <span id="gradesFilesCount" class="text-xs font-bold text-emerald-700">٠ ملفات</span>
           </div>
           <h3 class="text-sm font-extrabold text-slate-800 mb-1">كشوف الدرجات (PDF أو Excel أو صور JPG/PNG)</h3>
@@ -411,7 +435,7 @@
         <!-- 3B. Student Course Evaluation (Academi - Multiple Files Supported) -->
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">ثانيًا (ب): تقييم الطلاب</span>
+            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">ثانيًا (ب): تقييم الطلاب (اختياري)</span>
             <span id="surveyFilesCount" class="text-xs font-bold text-amber-700">٠ شعب</span>
           </div>
           <h3 class="text-sm font-extrabold text-slate-800 mb-1">تقييم المقرر من «أكاديمي» (PDF أو Excel أو صور JPG/PNG)</h3>
@@ -430,7 +454,7 @@
         <!-- 3C. Exam Samples & Coursework Evidence (4th File) -->
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-purple-100 text-purple-800">ثانيًا (ج): نماذج وشواهد</span>
+            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-purple-100 text-purple-800">ثانيًا (ج): نماذج وشواهد (اختياري)</span>
             <span id="evidenceFilesCount" class="text-xs font-bold text-purple-700">٠ ملفات</span>
           </div>
           <h3 class="text-sm font-extrabold text-slate-800 mb-1">نماذج الاختبارات وأعمال السنة</h3>
@@ -456,9 +480,14 @@
         <button id="btnStep2Back" type="button" class="text-xs sm:text-sm bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-4 py-2 rounded-xl font-bold transition">
           تعبئة مثال افتراضي للتجربة
         </button>
-        <button id="btnStep2Next" type="button" class="text-xs sm:text-sm bg-[#1E3A5F] hover:bg-[#162d4b] text-white px-5 py-2 rounded-xl font-bold shadow-sm transition">
-          التالي: مراجعة البيانات الأساسية المستخلصة ←
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnSkipUploads" type="button" class="text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-4 py-2 rounded-xl font-bold transition">
+            تخطّي الرفع والإدخال اليدوي ←
+          </button>
+          <button id="btnStep2Next" type="button" class="text-xs sm:text-sm bg-[#1E3A5F] hover:bg-[#162d4b] text-white px-5 py-2 rounded-xl font-bold shadow-sm transition">
+            التالي: مراجعة البيانات الأساسية المستخلصة ←
+          </button>
+        </div>
       </div>
     </section>
 
@@ -2291,6 +2320,39 @@
     document.querySelectorAll(".step-btn").forEach(btn => btn.addEventListener("click", () => goStep(Number(btn.getAttribute("data-step")))));
     document.querySelectorAll(".review-subbtn").forEach(btn => btn.addEventListener("click", () => goReviewSub(btn.getAttribute("data-review"))));
     document.getElementById("btnStep2Next").addEventListener("click", () => goStep(2));
+
+    // Optional report selector + Skip Uploads button
+    function syncSelectedReportsUI() {
+      const checked = Array.from(document.querySelectorAll(".report-opt-cb:checked")).map(cb => cb.value);
+      const activeSet = checked.length ? new Set(checked) : new Set(["course", "clo", "eval", "evidence"]);
+      document.querySelectorAll(".report-card").forEach(card => {
+        const key = card.getAttribute("data-out");
+        card.classList.toggle("hidden", !activeSet.has(key));
+      });
+      if (!activeSet.has(state.activeOutput)) {
+        state.activeOutput = Array.from(activeSet)[0];
+      }
+      renderOfficialPreview();
+    }
+    document.querySelectorAll(".report-opt-cb").forEach(cb => {
+      cb.addEventListener("change", () => {
+        const checked = Array.from(document.querySelectorAll(".report-opt-cb:checked"));
+        if (!checked.length) {
+          cb.checked = true;
+          showToast("يجب إبقاء تقرير واحد على الأقل محددًا.");
+          return;
+        }
+        syncSelectedReportsUI();
+      });
+    });
+    const btnSkipUploads = document.getElementById("btnSkipUploads");
+    if (btnSkipUploads) {
+      btnSkipUploads.addEventListener("click", () => {
+        goStep(2);
+        showToast("تم تخطّي الرفع؛ يمكنك إدخال بيانات التقرير الذي تريده مباشرةً.");
+      });
+    }
+
     document.getElementById("btnStep2Back").addEventListener("click", () => {
       state.presetKey = "demo";
       document.getElementById("presetSelect").value = "demo";
