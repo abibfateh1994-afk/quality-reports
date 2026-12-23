@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0D4A3E" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="جودة المقررات" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>منصة إعداد تقارير جودة المقررات الأكاديمية</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -11,12 +18,13 @@
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Amiri:wght@400;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&display=swap');
 
     body {
-      font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
-      background-color: #F1F5F9;
-      color: #0F172A;
+      font-family: 'Tajawal', 'Segoe UI', Tahoma, sans-serif;
+      background-color: #FAF8F4;
+      color: #1C2522;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .official-sheet {
@@ -251,6 +259,106 @@
       margin: 6px 0 12px 0;
       min-height: 44px;
     }
+
+    /* Editorial Emerald & Warm Ivory Theme */
+    .app-header-light {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #E8E2D6;
+    }
+    .step-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #57635F;
+      background: #F3EFE7;
+      border: 1px solid #E6DFD3;
+      border-radius: 9999px;
+    }
+    .step-btn:hover {
+      background: #EAE4D8;
+      color: #0D4A3E;
+    }
+    .step-btn .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      background: #ffffff;
+      color: #0D4A3E;
+      flex-shrink: 0;
+    }
+    .step-btn.active {
+      background: #0D4A3E !important;
+      color: #ffffff !important;
+      border-color: #0D4A3E !important;
+      box-shadow: 0 4px 14px rgba(13, 74, 62, 0.22);
+    }
+    .step-btn.active .step-num {
+      background: #C89B3C;
+      color: #ffffff;
+    }
+    .review-subbtn.active {
+      background-color: #0D4A3E !important;
+      color: #ffffff !important;
+    }
+    .report-card.active {
+      border-color: #0D4A3E !important;
+      box-shadow: 0 0 0 2px rgba(13, 74, 62, 0.16) !important;
+      background-color: #F2F8F6 !important;
+    }
+    .mobile-nav-btn {
+      color: #6B7571;
+      transition: all 0.2s ease;
+    }
+    .mobile-nav-btn.active {
+      color: #0D4A3E;
+      font-weight: 800;
+    }
+    .mobile-nav-btn.active .mnav-pill {
+      background: #E3F2EE;
+      color: #0D4A3E;
+    }
+    .app-card {
+      background: #ffffff;
+      border: 1px solid #E8E2D6;
+      border-radius: 1.5rem;
+      box-shadow: 0 4px 20px rgba(28, 37, 34, 0.04);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .app-card:hover {
+      box-shadow: 0 8px 26px rgba(13, 74, 62, 0.07);
+      border-color: #D7CEBE;
+    }
+    .uploaded-ok-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #ECFDF5;
+      border: 1.5px solid #6EE7B7;
+      border-radius: 0.85rem;
+      padding: 8px 11px;
+      color: #065F46;
+      font-size: 12px;
+    }
+    .uploaded-ok-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #059669;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 10.5px;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -265,79 +373,111 @@
     <img id="assetTpInnerTop" src="data:image/jpeg;base64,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" alt="ترويسة هيئة تقويم التعليم" />
   </div>
 
-  <!-- Sticky Top Bar -->
-  <header class="no-print bg-[#1E3A5F] text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-lg font-extrabold border border-white/25">
-          ج
+  <!-- Clean Light Editorial Header -->
+  <header class="no-print app-header-light sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-[#0D4A3E] text-white flex items-center justify-center shadow-sm border-2 border-[#C89B3C]/60 flex-shrink-0">
+          <svg class="w-5 h-5 text-[#F3D283]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
+          </svg>
         </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-extrabold leading-tight">منصة إعداد تقارير جودة المقررات الأكاديمية</h1>
-          <p class="text-xs text-sky-200">🔒 معالجة محلية آمنة داخل جهازك — لا تُرسل بيانات الطلاب لأي خادم خارجي</p>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold text-[#0D4A3E] leading-tight truncate">منصة تقارير جودة المقررات</h1>
+          <p class="text-[11px] sm:text-xs text-[#6B7571] truncate">🔒 معالجة محلية آمنة داخل جهازك</p>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <select id="presetSelect" class="bg-white/10 hover:bg-white/20 text-white text-xs rounded-lg px-2.5 py-1.5 border border-white/25 focus:outline-none">
-          <option value="blank" class="text-slate-900">جلسة جديدة فارغة</option>
-          <option value="demo" class="text-slate-900">مثال تجريبي افتراضي (للتجربة)</option>
-        </select>
-
-        <button id="btnClearSessionModal" type="button" class="text-xs bg-rose-600/90 hover:bg-rose-500 text-white px-2.5 py-1.5 rounded-lg font-bold transition" title="مسح جميع البيانات من المتصفح للأمان">
-          مسح الجلسة
+      <!-- Compact Action Bar -->
+      <div class="flex items-center gap-2 relative flex-shrink-0">
+        <button id="btnInstallPwa" type="button" class="text-xs bg-[#0D4A3E] hover:bg-[#0A3A30] text-white px-3.5 py-2 rounded-full font-bold shadow-sm transition flex items-center gap-1.5" title="تثبيت التطبيق على جهازك">
+          <span>📲</span><span>تثبيت</span>
         </button>
 
-        <button id="btnToggleNumerals" type="button" class="text-xs bg-white/10 hover:bg-white/20 border border-white/25 px-2.5 py-1.5 rounded-lg transition">
-          الأرقام: <span id="numeralModeLabel" class="font-bold text-amber-300">هندية (١٢٣)</span>
+        <button id="btnOptionsMenu" type="button" class="text-xs bg-[#F3EFE7] hover:bg-[#EAE4D8] border border-[#DFD7C8] text-[#1C2522] px-3.5 py-2 rounded-full font-bold transition flex items-center gap-1.5" aria-expanded="false">
+          <svg class="w-4 h-4 text-[#0D4A3E]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" />
+          </svg>
+          <span>خيارات</span>
         </button>
 
-        <button id="btnExportJson" type="button" class="text-xs bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 rounded-lg font-semibold transition">
-          حفظ الجلسة JSON
-        </button>
+        <!-- Sleek Options Popover -->
+        <div id="optionsMenuPanel" class="hidden absolute left-0 top-12 w-72 bg-white text-slate-800 rounded-2xl shadow-2xl border border-[#E8E2D6] p-4 space-y-3 z-50">
+          <div class="flex items-center justify-between border-b border-[#F0ECE3] pb-2">
+            <span class="text-xs font-extrabold text-[#0D4A3E]">إعدادات الجلسة والأمان</span>
+            <button id="btnCloseOptionsMenu" type="button" class="text-slate-400 hover:text-slate-700 text-sm font-bold px-1">✕</button>
+          </div>
 
-        <label class="text-xs bg-sky-600 hover:bg-sky-500 px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer">
-          استيراد JSON
-          <input id="inputImportJson" type="file" accept=".json" class="hidden" />
-        </label>
+          <div>
+            <label class="block text-[11px] font-bold text-[#6B7571] mb-1">وضع الجلسة</label>
+            <select id="presetSelect" class="w-full bg-[#FAF8F4] hover:bg-[#F3EFE7] text-slate-800 text-xs font-bold rounded-xl px-3 py-2 border border-[#E2DBCE] focus:outline-none focus:border-[#0D4A3E]">
+              <option value="blank">جلسة جديدة فارغة</option>
+              <option value="demo">مثال تجريبي افتراضي (للتجربة)</option>
+            </select>
+          </div>
+
+          <button id="btnToggleNumerals" type="button" class="w-full flex items-center justify-between text-xs bg-[#FAF8F4] hover:bg-[#F3EFE7] border border-[#E2DBCE] px-3 py-2 rounded-xl font-bold transition">
+            <span>نظام الأرقام في التقارير</span>
+            <span id="numeralModeLabel" class="text-[#0D4A3E] bg-[#E3F2EE] px-2 py-0.5 rounded-lg">هندية (١٢٣)</span>
+          </button>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnExportJson" type="button" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-2 rounded-xl font-bold transition">
+              حفظ JSON
+            </button>
+            <label class="text-center text-xs bg-[#F3EFE7] hover:bg-[#EAE4D8] text-[#0D4A3E] border border-[#DFD7C8] px-2.5 py-2 rounded-xl font-bold transition cursor-pointer">
+              استيراد JSON
+              <input id="inputImportJson" type="file" accept=".json" class="hidden" />
+            </label>
+          </div>
+
+          <button id="btnClearSessionModal" type="button" class="w-full text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-2 rounded-xl font-extrabold transition">
+            🗑 مسح بيانات الجلسة بالكامل
+          </button>
+        </div>
       </div>
     </div>
 
-    <!-- 4-Step Wizard Stepper -->
-    <nav class="bg-white text-slate-700 border-b border-slate-200">
-      <div class="max-w-7xl mx-auto px-4 py-2.5 flex items-center gap-2 overflow-x-auto">
-        <button data-step="1" type="button" class="step-btn active whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition">
-          ١. رفع ملفات المادة (استخلاص تلقائي)
+    <!-- Desktop Clean Pill Stepper -->
+    <nav class="hidden sm:block bg-[#FAF8F4]/90 border-t border-[#EFECE4]">
+      <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-center gap-2.5 overflow-x-auto">
+        <button data-step="1" type="button" class="step-btn active whitespace-nowrap px-4 py-1.5 text-xs sm:text-sm font-bold transition">
+          <span class="step-num">١</span>
+          <span>رفع الملفات</span>
         </button>
-        <span class="text-slate-300">←</span>
-        <button data-step="2" type="button" class="step-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold hover:bg-slate-100 transition">
-          ٢. مراجعة البيانات الأساسية المستخلصة
+        <span class="text-[#D4CCB9] text-xs">•••</span>
+        <button data-step="2" type="button" class="step-btn whitespace-nowrap px-4 py-1.5 text-xs sm:text-sm font-bold transition">
+          <span class="step-num">٢</span>
+          <span>البيانات الأساسية</span>
         </button>
-        <span class="text-slate-300">←</span>
-        <button data-step="3" type="button" class="step-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold hover:bg-slate-100 transition">
-          ٣. مراجعة البيانات والتحليل
+        <span class="text-[#D4CCB9] text-xs">•••</span>
+        <button data-step="3" type="button" class="step-btn whitespace-nowrap px-4 py-1.5 text-xs sm:text-sm font-bold transition">
+          <span class="step-num">٣</span>
+          <span>التحليل والمراجعة</span>
         </button>
-        <span class="text-slate-300">←</span>
-        <button data-step="4" type="button" class="step-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold hover:bg-slate-100 transition">
-          ٤. المخرجات النهائية (٤ ملفات PDF وWord)
+        <span class="text-[#D4CCB9] text-xs">•••</span>
+        <button data-step="4" type="button" class="step-btn whitespace-nowrap px-4 py-1.5 text-xs sm:text-sm font-bold transition">
+          <span class="step-num">٤</span>
+          <span>التقارير النهائية</span>
         </button>
       </div>
     </nav>
   </header>
 
   <!-- Toast Notification -->
-  <div id="toastBox" class="no-print fixed bottom-5 left-5 z-50 opacity-0 pointer-events-none translate-y-2 bg-slate-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-xl border border-slate-700"></div>
+  <div id="toastBox" class="no-print fixed bottom-20 sm:bottom-5 left-4 right-4 sm:right-auto sm:left-5 z-50 opacity-0 pointer-events-none translate-y-2 bg-slate-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-xl border border-slate-700"></div>
 
-  <main class="no-print flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+  <main class="no-print flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-5 pt-5 pb-24 sm:pb-8">
 
     <!-- ==================== STEP 2: ORDERED FILE UPLOADS ==================== -->
     <section id="step-1" class="space-y-5">
       <!-- Single-Course Notice + Auto-Extraction Banner -->
-      <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 shadow-sm">
+      <div class="app-card p-4 sm:p-5 border-r-4 border-r-[#0D4A3E]">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold text-amber-950">الخطوة ١: رفع ملفات المادة (مادة واحدة فقط) والاستخلاص التلقائي</h2>
-            <p class="text-xs sm:text-sm text-amber-900 mt-1 leading-relaxed">
+            <h2 class="text-base sm:text-lg font-extrabold text-[#0D4A3E]">الخطوة ١: رفع ملفات المادة (مادة واحدة فقط) والاستخلاص التلقائي</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
               <strong>تنبيه مهم:</strong> يُرجى رفع الملفات التي تخص <strong>مادة دراسية واحدة فقط</strong> (سواء كانت شعبة واحدة أو عدة شعب/قاعات). سيقرأ النظام الملفات المرفوعة داخل متصفحك تلقائيًا ويستنتج منها <strong>عدد الشعب وأرقامها</strong> ويستخلص <strong>جميع البيانات الأساسية للمقرر</strong> (الاسم، الرمز، القسم، البرنامج، الكلية، المؤسسة، العام والفصل، أستاذ المقرر، وأعداد الطلاب) لتظهر جاهزة في الخطوة التالية.
             </p>
           </div>
@@ -346,47 +486,47 @@
           </span>
         </div>
         <!-- Optional Uploads Notice & Desired Reports Selector -->
-        <div class="mt-3 pt-3 border-t border-amber-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="text-amber-950 font-bold">
+        <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="text-[#0D4A3E] font-bold">
             ✓ جميع خانات الرفع <strong>اختيارية</strong> — ارفع فقط ما تحتاجه للتقرير المطلوب، أو تخطَّ الرفع مباشرةً:
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-amber-300 cursor-pointer font-bold text-[#1E3A5F]">
-              <input type="checkbox" class="report-opt-cb accent-[#1E3A5F]" value="course" checked />
+            <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-slate-200 cursor-pointer font-bold text-[#0D4A3E]">
+              <input type="checkbox" class="report-opt-cb accent-[#0D4A3E]" value="course" checked />
               <span>١. تقرير المقرر</span>
             </label>
-            <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-amber-300 cursor-pointer font-bold text-[#1E3A5F]">
-              <input type="checkbox" class="report-opt-cb accent-[#1E3A5F]" value="clo" checked />
+            <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-slate-200 cursor-pointer font-bold text-[#0D4A3E]">
+              <input type="checkbox" class="report-opt-cb accent-[#0D4A3E]" value="clo" checked />
               <span>٢. قياس النواتج</span>
             </label>
-            <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-amber-300 cursor-pointer font-bold text-[#1E3A5F]">
-              <input type="checkbox" class="report-opt-cb accent-[#1E3A5F]" value="eval" checked />
+            <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-slate-200 cursor-pointer font-bold text-[#0D4A3E]">
+              <input type="checkbox" class="report-opt-cb accent-[#0D4A3E]" value="eval" checked />
               <span>٣. تقييم المقرر</span>
             </label>
-            <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-amber-300 cursor-pointer font-bold text-[#1E3A5F]">
-              <input type="checkbox" class="report-opt-cb accent-[#1E3A5F]" value="evidence" checked />
+            <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-slate-200 cursor-pointer font-bold text-[#0D4A3E]">
+              <input type="checkbox" class="report-opt-cb accent-[#0D4A3E]" value="evidence" checked />
               <span>٤. النماذج والشواهد</span>
             </label>
           </div>
         </div>
-        <div id="autoExtractSummaryBar" class="mt-3 pt-3 border-t border-amber-200/80 grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
-          <div class="bg-white/90 rounded-lg px-2.5 py-1.5 border border-amber-200">
+        <div id="autoExtractSummaryBar" class="mt-3 pt-3 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+          <div class="bg-white/90 rounded-lg px-2.5 py-1.5 border border-slate-200/80">
             <span class="text-slate-500 block text-[11px]">المقرر المستخلص</span>
-            <strong id="extCourseName" class="text-[#1E3A5F]">بانتظار رفع الملفات...</strong>
+            <strong id="extCourseName" class="text-[#0D4A3E]">بانتظار رفع الملفات...</strong>
           </div>
-          <div class="bg-white/90 rounded-lg px-2.5 py-1.5 border border-amber-200">
+          <div class="bg-white/90 rounded-lg px-2.5 py-1.5 border border-slate-200/80">
             <span class="text-slate-500 block text-[11px]">الرمز</span>
             <strong id="extCourseCode" class="text-[#1D7A8A]">—</strong>
           </div>
-          <div class="bg-white/90 rounded-lg px-2.5 py-1.5 border border-amber-200">
+          <div class="bg-white/90 rounded-lg px-2.5 py-1.5 border border-slate-200/80">
             <span class="text-slate-500 block text-[11px]">أستاذ المقرر</span>
             <strong id="extInstructor" class="text-slate-800">—</strong>
           </div>
-          <div class="bg-white/90 rounded-lg px-2.5 py-1.5 border border-amber-200">
+          <div class="bg-white/90 rounded-lg px-2.5 py-1.5 border border-slate-200/80">
             <span class="text-slate-500 block text-[11px]">الشعب المستنتجة</span>
             <strong id="extSections" class="text-emerald-700">٠ شعب</strong>
           </div>
-          <div class="bg-white/90 rounded-lg px-2.5 py-1.5 border border-amber-200">
+          <div class="bg-white/90 rounded-lg px-2.5 py-1.5 border border-slate-200/80">
             <span class="text-slate-500 block text-[11px]">الطلاب المحتسبون</span>
             <strong id="extStudents" class="text-amber-700">٠ طالب</strong>
           </div>
@@ -394,21 +534,22 @@
       </div>
 
       <!-- Part A: Course Specification (Official TP-154 Course Report Template is Built-In) -->
-      <div class="bg-white rounded-2xl p-5 border-2 border-sky-200 shadow-sm">
+      <div class="bg-white rounded-2xl p-5 border border-[#E8E2D6] shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-sky-100 text-[#1E3A5F]">أولًا: توصيف المقرر (اختياري)</span>
+            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[#E3F2EE] text-[#0D4A3E]">أولًا: توصيف المقرر (اختياري)</span>
             <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">✓ نموذج تقرير المقرر المعتمد (TP-154) مدمج تلقائيًا في النظام</span>
           </div>
           <span id="specStatusBadge" class="text-xs text-slate-400 font-semibold">لم يُرفع بعد</span>
         </div>
         <h3 class="text-sm font-extrabold text-slate-800 mb-1">رفع ملف توصيف المقرر (PDF أو Word أو صورة JPG/PNG)</h3>
         <p class="text-xs text-slate-500 mb-3">يُستخلص منه تلقائيًا اسم المقرر ورمزه والقسم والبرنامج والكلية والمؤسسة ونواتج التعلم المعتمدة.</p>
-        <label class="flex flex-col items-center justify-center border-2 border-dashed border-sky-300 hover:border-[#1E3A5F] bg-sky-50/40 rounded-xl p-4 cursor-pointer transition">
-          <span class="text-xs font-bold text-[#1E3A5F]">اضغط لاختيار ملف توصيف المقرر</span>
+        <label class="flex flex-col items-center justify-center border-2 border-dashed border-[#C9D8D3] hover:border-[#0D4A3E] bg-[#F5FAF8] rounded-xl p-4 cursor-pointer transition">
+          <span class="text-xs font-bold text-[#0D4A3E]">اضغط لاختيار ملف توصيف المقرر</span>
           <span class="text-[11px] text-slate-500 mt-1">PDF, DOCX, DOC, JPG, PNG</span>
           <input id="inputSpecFile" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,image/*" class="hidden" />
         </label>
+        <div id="uploadedSpecBox" class="mt-3"></div>
       </div>
 
       <!-- Part B: Grades, Academi Survey & Exam Evidence (Multi-Section) -->
@@ -440,8 +581,8 @@
           </div>
           <h3 class="text-sm font-extrabold text-slate-800 mb-1">تقييم المقرر من «أكاديمي» (PDF أو Excel أو صور JPG/PNG)</h3>
           <p class="text-xs text-slate-500 mb-3">ارفع ملف كل شعبة (أو ألصق نسبها) ليتم دمج جميع الشعب بالمتوسط المرجّح في تقرير تقييم واحد.</p>
-          <label class="flex flex-col items-center justify-center border-2 border-dashed border-amber-300 hover:border-amber-600 bg-amber-50/40 rounded-xl p-4 cursor-pointer transition">
-            <span class="text-xs font-bold text-amber-900">رفع ملف / ملفات تقييم «أكاديمي»</span>
+          <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 hover:border-amber-600 bg-amber-50/40 rounded-xl p-4 cursor-pointer transition">
+            <span class="text-xs font-bold text-slate-600">رفع ملف / ملفات تقييم «أكاديمي»</span>
             <span class="text-[11px] text-slate-500 mt-1">XLSX, XLS, CSV, PDF, JPG, PNG</span>
             <input id="inputSurveyFiles" type="file" multiple accept=".xlsx,.xls,.csv,.pdf,.jpg,.jpeg,.png,.webp,image/*" class="hidden" />
           </label>
@@ -484,7 +625,7 @@
           <button id="btnSkipUploads" type="button" class="text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-4 py-2 rounded-xl font-bold transition">
             تخطّي الرفع والإدخال اليدوي ←
           </button>
-          <button id="btnStep2Next" type="button" class="text-xs sm:text-sm bg-[#1E3A5F] hover:bg-[#162d4b] text-white px-5 py-2 rounded-xl font-bold shadow-sm transition">
+          <button id="btnStep2Next" type="button" class="text-xs sm:text-sm bg-[#0D4A3E] hover:bg-[#0A3A30] text-white px-5 py-2 rounded-xl font-bold shadow-sm transition">
             التالي: مراجعة البيانات الأساسية المستخلصة ←
           </button>
         </div>
@@ -497,7 +638,7 @@
       <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b border-slate-100">
           <div>
-            <h2 class="text-lg font-extrabold text-[#1E3A5F]">الخطوة ٢: مراجعة البيانات الأساسية المستخلصة من الملفات</h2>
+            <h2 class="text-lg font-extrabold text-[#0D4A3E]">الخطوة ٢: مراجعة البيانات الأساسية المستخلصة من الملفات</h2>
             <p class="text-xs text-slate-500 mt-1">أدخل بيانات الدكتور والمقرر والشعب، ويُضبط تاريخ إعداد التقرير تلقائيًا بتاريخ اليوم، بينما يُحسب عدد الطلاب تلقائيًا من ملفات النتائج.</p>
           </div>
           <div class="flex items-center gap-2">
@@ -505,7 +646,7 @@
               تحديث لتاريخ اليوم
             </button>
             <button id="btnStep2BackToUpload" type="button" class="text-xs sm:text-sm bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-4 py-2 rounded-xl font-bold transition">→ السابق: رفع ملفات المادة</button>
-          <button id="btnStep1Next" type="button" class="text-xs sm:text-sm bg-[#1E3A5F] hover:bg-[#162d4b] text-white px-5 py-2 rounded-xl font-bold shadow-sm transition">
+          <button id="btnStep1Next" type="button" class="text-xs sm:text-sm bg-[#0D4A3E] hover:bg-[#0A3A30] text-white px-5 py-2 rounded-xl font-bold shadow-sm transition">
               التالي: رفع المدخلات ←
             </button>
           </div>
@@ -514,47 +655,47 @@
         <!-- Exact Structured Grid Matching User's Blue Form Image -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
           <div>
-            <label for="fInstructor" class="block text-xs font-bold text-[#1E3A5F] mb-1">أستاذ المقرر (اسم الدكتور) *</label>
-            <input id="fInstructor" type="text" placeholder="أدخل اسم أستاذ المقرر" class="w-full rounded-xl border-2 border-sky-200 focus:border-[#1E3A5F] px-3.5 py-2 font-semibold text-[#1D7A8A] focus:outline-none" />
+            <label for="fInstructor" class="block text-xs font-bold text-[#0D4A3E] mb-1">أستاذ المقرر (اسم الدكتور) *</label>
+            <input id="fInstructor" type="text" placeholder="أدخل اسم أستاذ المقرر" class="w-full rounded-xl border border-[#E8E2D6] focus:border-[#1E3A5F] px-3.5 py-2 font-semibold text-[#1D7A8A] focus:outline-none" />
           </div>
           <div>
-            <label for="fCoordinator" class="block text-xs font-bold text-[#1E3A5F] mb-1">منسق المقرر (اختياري)</label>
+            <label for="fCoordinator" class="block text-xs font-bold text-[#0D4A3E] mb-1">منسق المقرر (اختياري)</label>
             <input id="fCoordinator" type="text" placeholder="اسم منسق المقرر إن وجد" class="w-full rounded-xl border border-slate-300 focus:border-[#1E3A5F] px-3.5 py-2 text-[#1D7A8A] focus:outline-none" />
           </div>
 
           <div>
-            <label for="fCourseName" class="block text-xs font-bold text-[#1E3A5F] mb-1">اسم المقرر *</label>
-            <input id="fCourseName" type="text" placeholder="مثال: أصول التخصص (١)" class="w-full rounded-xl border-2 border-sky-200 focus:border-[#1E3A5F] px-3.5 py-2 font-semibold text-[#1D7A8A] focus:outline-none" />
+            <label for="fCourseName" class="block text-xs font-bold text-[#0D4A3E] mb-1">اسم المقرر *</label>
+            <input id="fCourseName" type="text" placeholder="مثال: أصول التخصص (١)" class="w-full rounded-xl border border-[#E8E2D6] focus:border-[#1E3A5F] px-3.5 py-2 font-semibold text-[#1D7A8A] focus:outline-none" />
           </div>
           <div>
-            <label for="fCourseCode" class="block text-xs font-bold text-[#1E3A5F] mb-1">رمز المقرر *</label>
-            <input id="fCourseCode" type="text" placeholder="مثال: مقر ١٠١" class="w-full rounded-xl border-2 border-sky-200 focus:border-[#1E3A5F] px-3.5 py-2 font-semibold text-[#1D7A8A] focus:outline-none" />
+            <label for="fCourseCode" class="block text-xs font-bold text-[#0D4A3E] mb-1">رمز المقرر *</label>
+            <input id="fCourseCode" type="text" placeholder="مثال: مقر ١٠١" class="w-full rounded-xl border border-[#E8E2D6] focus:border-[#1E3A5F] px-3.5 py-2 font-semibold text-[#1D7A8A] focus:outline-none" />
           </div>
 
           <div>
-            <label for="fDept" class="block text-xs font-bold text-[#1E3A5F] mb-1">القسم العلمي</label>
+            <label for="fDept" class="block text-xs font-bold text-[#0D4A3E] mb-1">القسم العلمي</label>
             <input id="fDept" type="text" class="w-full rounded-xl border border-slate-300 focus:border-[#1E3A5F] px-3.5 py-2 text-[#1D7A8A] focus:outline-none" />
           </div>
           <div>
-            <label for="fProgram" class="block text-xs font-bold text-[#1E3A5F] mb-1">البرنامج الأكاديمي</label>
+            <label for="fProgram" class="block text-xs font-bold text-[#0D4A3E] mb-1">البرنامج الأكاديمي</label>
             <input id="fProgram" type="text" class="w-full rounded-xl border border-slate-300 focus:border-[#1E3A5F] px-3.5 py-2 text-[#1D7A8A] focus:outline-none" />
           </div>
 
           <div>
-            <label for="fCollege" class="block text-xs font-bold text-[#1E3A5F] mb-1">الكلية</label>
+            <label for="fCollege" class="block text-xs font-bold text-[#0D4A3E] mb-1">الكلية</label>
             <input id="fCollege" type="text" class="w-full rounded-xl border border-slate-300 focus:border-[#1E3A5F] px-3.5 py-2 text-[#1D7A8A] focus:outline-none" />
           </div>
           <div>
-            <label for="fInstitution" class="block text-xs font-bold text-[#1E3A5F] mb-1">المؤسسة</label>
+            <label for="fInstitution" class="block text-xs font-bold text-[#0D4A3E] mb-1">المؤسسة</label>
             <input id="fInstitution" type="text" class="w-full rounded-xl border border-slate-300 focus:border-[#1E3A5F] px-3.5 py-2 text-[#1D7A8A] focus:outline-none" />
           </div>
 
           <div>
-            <label for="fYear" class="block text-xs font-bold text-[#1E3A5F] mb-1">العام الدراسي</label>
+            <label for="fYear" class="block text-xs font-bold text-[#0D4A3E] mb-1">العام الدراسي</label>
             <input id="fYear" type="text" placeholder="مثال: ١٤٤٨هـ" class="w-full rounded-xl border border-slate-300 focus:border-[#1E3A5F] px-3.5 py-2 text-[#1D7A8A] focus:outline-none" />
           </div>
           <div>
-            <label for="fTerm" class="block text-xs font-bold text-[#1E3A5F] mb-1">الفصل الدراسي</label>
+            <label for="fTerm" class="block text-xs font-bold text-[#0D4A3E] mb-1">الفصل الدراسي</label>
             <select id="fTerm" class="w-full rounded-xl border border-slate-300 focus:border-[#1E3A5F] px-3.5 py-2 text-[#1D7A8A] bg-white focus:outline-none">
               <option value="الفصل الأول">الفصل الأول</option>
               <option value="الفصل الثاني">الفصل الثاني</option>
@@ -564,14 +705,14 @@
 
           <!-- Location (Main Campus vs Branch) -->
           <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
-            <label class="block text-xs font-bold text-[#1E3A5F] mb-2">مكان تقديم المقرر</label>
+            <label class="block text-xs font-bold text-[#0D4A3E] mb-2">مكان تقديم المقرر</label>
             <div class="flex flex-wrap items-center gap-4">
               <label class="flex items-center gap-2 cursor-pointer text-xs font-bold">
-                <input id="locMain" type="radio" name="campusType" value="main" checked class="accent-[#1E3A5F] w-4 h-4" />
+                <input id="locMain" type="radio" name="campusType" value="main" checked class="accent-[#0D4A3E] w-4 h-4" />
                 المقر الرئيس
               </label>
               <label class="flex items-center gap-2 cursor-pointer text-xs font-bold">
-                <input id="locBranch" type="radio" name="campusType" value="branch" class="accent-[#1E3A5F] w-4 h-4" />
+                <input id="locBranch" type="radio" name="campusType" value="branch" class="accent-[#0D4A3E] w-4 h-4" />
                 فرع آخر
               </label>
               <input id="fBranchName" type="text" placeholder="اسم الفرع..." class="hidden flex-1 min-w-[140px] rounded-lg border border-slate-300 px-2.5 py-1 text-xs focus:outline-none" />
@@ -579,9 +720,9 @@
           </div>
 
           <!-- Auto Report Date -->
-          <div class="bg-amber-50/60 rounded-xl p-3.5 border border-amber-200">
-            <label for="fReportDate" class="block text-xs font-bold text-amber-900 mb-1.5">تاريخ إعداد التقرير (تلقائي بتاريخ اليوم)</label>
-            <input id="fReportDate" type="text" class="w-full rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs sm:text-sm font-bold text-[#1D7A8A] focus:outline-none" />
+          <div class="bg-amber-50/60 rounded-xl p-3.5 border border-slate-200/80">
+            <label for="fReportDate" class="block text-xs font-bold text-slate-600 mb-1.5">تاريخ إعداد التقرير (تلقائي بتاريخ اليوم)</label>
+            <input id="fReportDate" type="text" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs sm:text-sm font-bold text-[#1D7A8A] focus:outline-none" />
           </div>
         </div>
 
@@ -589,12 +730,12 @@
         <div class="mt-5 p-4 rounded-2xl bg-sky-50/70 border border-sky-200">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <div>
-              <h3 class="text-sm font-extrabold text-[#1E3A5F]">الشعب / القاعات التابعة للمادة (تُدمج جميعها تلقائيًا في تقرير واحد)</h3>
+              <h3 class="text-sm font-extrabold text-[#0D4A3E]">الشعب / القاعات التابعة للمادة (تُدمج جميعها تلقائيًا في تقرير واحد)</h3>
               <p class="text-xs text-slate-600">أضف رقم شعبة واحدة أو عدة شعب (مثل: ١٠١، ١٠٢، ١٠٣) وسيوحّد النظام نتائجها وتقييماتها تلقائيًا.</p>
             </div>
             <div class="flex items-center gap-2">
               <input id="inputNewSection" type="text" placeholder="رقم الشعبة (مثال: 102)" class="w-40 rounded-lg border border-sky-300 bg-white px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-sky-400" />
-              <button id="btnAddSectionChip" type="button" class="text-xs bg-[#1E3A5F] hover:bg-[#162d4b] text-white px-3.5 py-1.5 rounded-lg font-bold transition">
+              <button id="btnAddSectionChip" type="button" class="text-xs bg-[#0D4A3E] hover:bg-[#0A3A30] text-white px-3.5 py-1.5 rounded-lg font-bold transition">
                 + إضافة شعبة
               </button>
             </div>
@@ -605,11 +746,11 @@
         <!-- Customizable Official Letterhead -->
         <div class="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 class="text-xs sm:text-sm font-extrabold text-[#1E3A5F]">تخصيص الترويسة الرسمية للتقارير (اختياري)</h3>
+            <h3 class="text-xs sm:text-sm font-extrabold text-[#0D4A3E]">تخصيص الترويسة الرسمية للتقارير (اختياري)</h3>
             <p id="letterheadStatusText" class="text-xs text-slate-500 mt-0.5">الترويسة الحالية: الترويسة الافتراضية المعتمدة (يمكنك رفع صورة ترويسة أي كلية أو جامعة أخرى).</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <label class="text-xs bg-white hover:bg-sky-50 text-[#1E3A5F] border border-sky-300 px-3 py-1.5 rounded-lg font-bold cursor-pointer transition">
+            <label class="text-xs bg-white hover:bg-sky-50 text-[#0D4A3E] border border-sky-300 px-3 py-1.5 rounded-lg font-bold cursor-pointer transition">
               رفع ترويسة مخصصة (PNG/JPG)
               <input id="inputCustomHeader" type="file" accept="image/*" class="hidden" />
             </label>
@@ -656,13 +797,13 @@
       <div id="rev-grades" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
           <div class="flex items-center justify-between mb-3">
-            <h3 class="text-sm font-extrabold text-[#1E3A5F]">توزيع التقديرات المدمج لجميع الشعب</h3>
+            <h3 class="text-sm font-extrabold text-[#0D4A3E]">توزيع التقديرات المدمج لجميع الشعب</h3>
             <span id="revGradesSummaryPill" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full"></span>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-xs border-collapse">
               <thead>
-                <tr class="bg-[#E4EDF5] text-[#1E3A5F]">
+                <tr class="bg-[#E4EDF5] text-[#0D4A3E]">
                   <th class="border border-slate-200 py-2 px-2">التقدير</th>
                   <th class="border border-slate-200 py-2 px-2">العدد الإجمالي</th>
                   <th class="border border-slate-200 py-2 px-2">النسبة من المسجلين</th>
@@ -674,7 +815,7 @@
           </div>
         </div>
         <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col">
-          <h3 class="text-sm font-extrabold text-[#1E3A5F] mb-3">الرسم البياني للدرجات المدمجة</h3>
+          <h3 class="text-sm font-extrabold text-[#0D4A3E] mb-3">الرسم البياني للدرجات المدمجة</h3>
           <div class="relative h-72 flex-1">
             <canvas id="gradesChart"></canvas>
           </div>
@@ -693,13 +834,13 @@
       <div id="rev-clos" class="hidden space-y-5">
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <h3 class="text-sm font-extrabold text-[#1E3A5F]">جدول قياس نواتج تعلم المقرر (المعرفة — المهارات — القيم)</h3>
+            <h3 class="text-sm font-extrabold text-[#0D4A3E]">جدول قياس نواتج تعلم المقرر (المعرفة — المهارات — القيم)</h3>
             <button id="btnAddClo" type="button" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">+ إضافة ناتج</button>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-xs border-collapse min-w-[760px]">
               <thead>
-                <tr class="bg-[#E4EDF5] text-[#1E3A5F]">
+                <tr class="bg-[#E4EDF5] text-[#0D4A3E]">
                   <th class="border border-slate-200 py-2 px-1 w-14">م</th>
                   <th class="border border-slate-200 py-2 px-1 w-28">المجال</th>
                   <th class="border border-slate-200 py-2 px-1 w-14">الرمز</th>
@@ -718,14 +859,14 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-            <h3 class="text-sm font-extrabold text-[#1E3A5F] mb-3">المستوى الفعلي مقابل المستهدف (%)</h3>
+            <h3 class="text-sm font-extrabold text-[#0D4A3E] mb-3">المستوى الفعلي مقابل المستهدف (%)</h3>
             <div class="relative h-64">
               <canvas id="cloChart"></canvas>
             </div>
           </div>
           <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col">
             <div class="flex items-center justify-between mb-2">
-              <h3 class="text-sm font-extrabold text-[#1E3A5F]">التوصيات المستخلصة</h3>
+              <h3 class="text-sm font-extrabold text-[#0D4A3E]">التوصيات المستخلصة</h3>
               <button id="btnAddRec" type="button" class="text-xs bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 px-2.5 py-1 rounded-lg font-bold">+ توصية</button>
             </div>
             <div id="recsEditorList" class="space-y-2 flex-1"></div>
@@ -737,14 +878,14 @@
       <div id="rev-survey" class="hidden space-y-5">
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <h3 class="text-sm font-extrabold text-[#1E3A5F]">بيانات استبانة «أكاديمي» المدمجة لجميع الشعب (٢٤ بندًا)</h3>
+            <h3 class="text-sm font-extrabold text-[#0D4A3E]">بيانات استبانة «أكاديمي» المدمجة لجميع الشعب (٢٤ بندًا)</h3>
             <button id="btnAddSurveySection" type="button" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">+ إضافة شعبة للاستبانة</button>
           </div>
           <div id="surveySectionsBar" class="flex flex-wrap items-center gap-2 mb-3 pb-3 border-b border-slate-200"></div>
           <div class="overflow-x-auto">
             <table class="w-full text-xs border-collapse min-w-[760px]">
               <thead>
-                <tr class="bg-[#E4EDF5] text-[#1E3A5F]">
+                <tr class="bg-[#E4EDF5] text-[#0D4A3E]">
                   <th class="border border-slate-200 py-2 px-1 w-9">م</th>
                   <th class="border border-slate-200 py-2 px-2 text-right">البند باختصار</th>
                   <th class="border border-slate-200 py-2 px-1 w-16">أوافق بشدة</th>
@@ -764,19 +905,19 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-            <h3 class="text-sm font-extrabold text-[#1E3A5F] mb-3">متوسطات بنود التقييم الـ ٢٤</h3>
+            <h3 class="text-sm font-extrabold text-[#0D4A3E] mb-3">متوسطات بنود التقييم الـ ٢٤</h3>
             <div class="relative h-64">
               <canvas id="surveyChart"></canvas>
             </div>
           </div>
           <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
             <div class="flex items-center justify-between">
-              <h3 class="text-sm font-extrabold text-[#1E3A5F]">أبرز جوانب القوة</h3>
+              <h3 class="text-sm font-extrabold text-[#0D4A3E]">أبرز جوانب القوة</h3>
               <button id="btnAutoStrengths" type="button" class="text-xs text-sky-700 hover:underline font-bold">إعادة التوليد تلقائيًا</button>
             </div>
             <div id="strengthsPreviewList" class="space-y-2 text-xs"></div>
             <div>
-              <label for="evalImprovementPlan" class="block text-xs font-extrabold text-[#1E3A5F] mb-1">خطة التحسين</label>
+              <label for="evalImprovementPlan" class="block text-xs font-extrabold text-[#0D4A3E] mb-1">خطة التحسين</label>
               <textarea id="evalImprovementPlan" rows="2" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"></textarea>
             </div>
           </div>
@@ -787,7 +928,7 @@
       <div id="rev-evidence" class="hidden bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <h3 class="text-sm font-extrabold text-[#1E3A5F]">الشواهد والنماذج المجهزة للملف الرابع «نماذج وشواهد المقرر»</h3>
+            <h3 class="text-sm font-extrabold text-[#0D4A3E]">الشواهد والنماذج المجهزة للملف الرابع «نماذج وشواهد المقرر»</h3>
             <p class="text-xs text-slate-500">تُعرض هنا صفحات ملفات PDF والصور المرفوعة، وفي حال عدم رفع صور تُدرج عينات الأسئلة المرتبطة بنواتج التعلم تلقائيًا.</p>
           </div>
           <button id="btnGoUploadMoreEv" type="button" class="text-xs bg-purple-600 hover:bg-purple-500 text-white px-3 py-1.5 rounded-lg font-bold">+ رفع شواهد إضافية</button>
@@ -802,13 +943,13 @@
         <!-- File 1 -->
         <div data-out="course" class="report-card active bg-white rounded-2xl p-4 border-2 border-slate-200 shadow-sm flex flex-col justify-between transition">
           <div>
-            <span class="inline-block text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-sky-100 text-[#1E3A5F] mb-2">الملف ١</span>
+            <span class="inline-block text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#E3F2EE] text-[#0D4A3E] mb-2">الملف ١</span>
             <h3 class="text-sm font-extrabold text-slate-900">تقرير المقرر</h3>
             <p class="text-xs text-slate-500 mt-1">البيانات الرسمية الموحّدة لجميع الشعب + إحصاء الدرجات والنسب والتوصيات.</p>
           </div>
           <div class="mt-4 flex flex-wrap gap-1.5">
             <button data-preview-out="course" type="button" class="flex-1 text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 py-1.5 rounded-lg font-bold">معاينة</button>
-            <button data-pdf-out="course" type="button" class="text-xs bg-[#1E3A5F] hover:bg-[#162d4b] text-white px-2.5 py-1.5 rounded-lg font-bold">PDF</button>
+            <button data-pdf-out="course" type="button" class="text-xs bg-[#0D4A3E] hover:bg-[#0A3A30] text-white px-2.5 py-1.5 rounded-lg font-bold">PDF</button>
             <button data-word-out="course" type="button" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1.5 rounded-lg font-bold">Word</button>
           </div>
         </div>
@@ -816,13 +957,13 @@
         <!-- File 2 -->
         <div data-out="clo" class="report-card bg-white rounded-2xl p-4 border-2 border-slate-200 shadow-sm flex flex-col justify-between transition">
           <div>
-            <span class="inline-block text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-sky-100 text-[#1E3A5F] mb-2">الملف ٢</span>
+            <span class="inline-block text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#E3F2EE] text-[#0D4A3E] mb-2">الملف ٢</span>
             <h3 class="text-sm font-extrabold text-slate-900">تقرير قياس نواتج التعلم</h3>
             <p class="text-xs text-slate-500 mt-1">نتائج النواتج العشرة + استراتيجيات التدريس + طرق التقييم + التوصيات.</p>
           </div>
           <div class="mt-4 flex flex-wrap gap-1.5">
             <button data-preview-out="clo" type="button" class="flex-1 text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 py-1.5 rounded-lg font-bold">معاينة</button>
-            <button data-pdf-out="clo" type="button" class="text-xs bg-[#1E3A5F] hover:bg-[#162d4b] text-white px-2.5 py-1.5 rounded-lg font-bold">PDF</button>
+            <button data-pdf-out="clo" type="button" class="text-xs bg-[#0D4A3E] hover:bg-[#0A3A30] text-white px-2.5 py-1.5 rounded-lg font-bold">PDF</button>
             <button data-word-out="clo" type="button" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1.5 rounded-lg font-bold">Word</button>
           </div>
         </div>
@@ -830,13 +971,13 @@
         <!-- File 3 -->
         <div data-out="eval" class="report-card bg-white rounded-2xl p-4 border-2 border-slate-200 shadow-sm flex flex-col justify-between transition">
           <div>
-            <span class="inline-block text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-sky-100 text-[#1E3A5F] mb-2">الملف ٣</span>
+            <span class="inline-block text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#E3F2EE] text-[#0D4A3E] mb-2">الملف ٣</span>
             <h3 class="text-sm font-extrabold text-slate-900">تقرير تقييم المقرر</h3>
             <p class="text-xs text-slate-500 mt-1">تحليل الـ ٢٤ بندًا مدمجًا لجميع الشعب + جوانب القوة + خطة التحسين.</p>
           </div>
           <div class="mt-4 flex flex-wrap gap-1.5">
             <button data-preview-out="eval" type="button" class="flex-1 text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 py-1.5 rounded-lg font-bold">معاينة</button>
-            <button data-pdf-out="eval" type="button" class="text-xs bg-[#1E3A5F] hover:bg-[#162d4b] text-white px-2.5 py-1.5 rounded-lg font-bold">PDF</button>
+            <button data-pdf-out="eval" type="button" class="text-xs bg-[#0D4A3E] hover:bg-[#0A3A30] text-white px-2.5 py-1.5 rounded-lg font-bold">PDF</button>
             <button data-word-out="eval" type="button" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1.5 rounded-lg font-bold">Word</button>
           </div>
         </div>
@@ -850,7 +991,7 @@
           </div>
           <div class="mt-4 flex flex-wrap gap-1.5">
             <button data-preview-out="evidence" type="button" class="flex-1 text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 py-1.5 rounded-lg font-bold">معاينة</button>
-            <button data-pdf-out="evidence" type="button" class="text-xs bg-[#1E3A5F] hover:bg-[#162d4b] text-white px-2.5 py-1.5 rounded-lg font-bold">PDF</button>
+            <button data-pdf-out="evidence" type="button" class="text-xs bg-[#0D4A3E] hover:bg-[#0A3A30] text-white px-2.5 py-1.5 rounded-lg font-bold">PDF</button>
             <button data-word-out="evidence" type="button" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1.5 rounded-lg font-bold">Word</button>
           </div>
         </div>
@@ -858,11 +999,11 @@
 
       <!-- Active Preview Toolbar + Stage -->
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
-        <div class="text-sm font-extrabold text-[#1E3A5F]">
+        <div class="text-sm font-extrabold text-[#0D4A3E]">
           المعاينة الحالية: <span id="activePreviewTitle" class="text-sky-700">تقرير المقرر</span>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button id="btnPrintCurrentPdf" type="button" class="bg-[#1E3A5F] hover:bg-[#162d4b] text-white text-xs font-bold px-4 py-2 rounded-lg transition">
+          <button id="btnPrintCurrentPdf" type="button" class="bg-[#0D4A3E] hover:bg-[#0A3A30] text-white text-xs font-bold px-4 py-2 rounded-lg transition">
             طباعة / حفظ PDF رسمي
           </button>
           <button id="btnDownloadCurrentWord" type="button" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2 rounded-lg transition">
@@ -875,6 +1016,37 @@
     </section>
   </main>
 
+  <!-- Native Mobile Bottom App Navigation Bar -->
+  <nav id="mobileBottomNav" class="no-print sm:hidden fixed bottom-3 inset-x-3 z-30 bg-white/95 backdrop-blur-md border border-[#E5DEC9] rounded-2xl shadow-[0_8px_28px_rgba(13,74,62,0.14)]">
+    <div class="grid grid-cols-4 px-1 py-1.5">
+      <button data-mstep="1" type="button" class="mobile-nav-btn active flex flex-col items-center justify-center gap-0.5 py-1">
+        <span class="mnav-pill px-3 py-1 rounded-full transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"/></svg>
+        </span>
+        <span class="text-[11px]">الملفات</span>
+      </button>
+      <button data-mstep="2" type="button" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 py-1">
+        <span class="mnav-pill px-3 py-1 rounded-full transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Zm6-10.125a1.875 1.875 0 1 1-3.75 0 1.875 1.875 0 0 1 3.75 0Zm1.294 6.336a6.721 6.721 0 0 1-3.17.789 6.721 6.721 0 0 1-3.168-.789 3.376 3.376 0 0 1 6.338 0Z"/></svg>
+        </span>
+        <span class="text-[11px]">البيانات</span>
+      </button>
+      <button data-mstep="3" type="button" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 py-1">
+        <span class="mnav-pill px-3 py-1 rounded-full transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z"/></svg>
+        </span>
+        <span class="text-[11px]">التحليل</span>
+      </button>
+      <button data-mstep="4" type="button" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 py-1">
+        <span class="mnav-pill px-3 py-1 rounded-full transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/></svg>
+        </span>
+        <span class="text-[11px]">التقارير</span>
+      </button>
+    </div>
+  </nav>
+
+
   <!-- Dedicated Print Area -->
   <div id="printContainer" class="hidden"></div>
 
@@ -882,17 +1054,17 @@
   <div id="rosterModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="text-base font-extrabold text-[#1E3A5F]">لصق كشف درجات (يدعم دمج الشعب)</h3>
+        <h3 class="text-base font-extrabold text-[#0D4A3E]">لصق كشف درجات (يدعم دمج الشعب)</h3>
         <button id="btnCloseRosterModal" type="button" class="text-slate-400 hover:text-slate-700 font-bold px-2">✕</button>
       </div>
       <div class="mb-2 flex items-center gap-4 text-xs">
-        <label class="flex items-center gap-1.5 font-bold"><input id="pasteModeReplace" type="radio" name="pasteMode" value="replace" checked class="accent-[#1E3A5F]" /> استبدال الكشف الحالي</label>
-        <label class="flex items-center gap-1.5 font-bold"><input id="pasteModeMerge" type="radio" name="pasteMode" value="merge" class="accent-[#1E3A5F]" /> دمج (إضافة) إلى الشعب السابقة</label>
+        <label class="flex items-center gap-1.5 font-bold"><input id="pasteModeReplace" type="radio" name="pasteMode" value="replace" checked class="accent-[#0D4A3E]" /> استبدال الكشف الحالي</label>
+        <label class="flex items-center gap-1.5 font-bold"><input id="pasteModeMerge" type="radio" name="pasteMode" value="merge" class="accent-[#0D4A3E]" /> دمج (إضافة) إلى الشعب السابقة</label>
       </div>
       <textarea id="rosterPasteInput" rows="6" placeholder="ألصق التقديرات (أ+، أ، ب+، ع، ح) أو الدرجات (95، 88، 92)..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:outline-none"></textarea>
       <div class="flex justify-end gap-2 mt-4">
         <button id="btnCancelRoster" type="button" class="px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200">إلغاء</button>
-        <button id="btnApplyRoster" type="button" class="px-4 py-2 rounded-lg text-xs font-bold bg-[#1E3A5F] text-white">تحليل وتطبيق</button>
+        <button id="btnApplyRoster" type="button" class="px-4 py-2 rounded-lg text-xs font-bold bg-[#0D4A3E] text-white">تحليل وتطبيق</button>
       </div>
     </div>
   </div>
@@ -901,7 +1073,7 @@
   <div id="surveyPasteModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full p-5 shadow-2xl border border-slate-200">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="text-base font-extrabold text-[#1E3A5F]">لصق استبانة «أكاديمي» لشعبة جديدة</h3>
+        <h3 class="text-base font-extrabold text-[#0D4A3E]">لصق استبانة «أكاديمي» لشعبة جديدة</h3>
         <button id="btnCloseSurveyModal" type="button" class="text-slate-400 hover:text-slate-700 font-bold px-2">✕</button>
       </div>
       <div class="grid grid-cols-2 gap-3 mb-3 text-xs">
@@ -917,7 +1089,7 @@
       <textarea id="surveyPasteInput" rows="6" placeholder="68.4  23.7  5.3  2.6  0.0" class="w-full rounded-xl border border-slate-300 p-3 text-xs font-mono" dir="ltr"></textarea>
       <div class="flex justify-end gap-2 mt-4">
         <button id="btnCancelSurveyPaste" type="button" class="px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200">إلغاء</button>
-        <button id="btnApplySurveyPaste" type="button" class="px-4 py-2 rounded-lg text-xs font-bold bg-[#1E3A5F] text-white">إضافة ودمج الشعبة</button>
+        <button id="btnApplySurveyPaste" type="button" class="px-4 py-2 rounded-lg text-xs font-bold bg-[#0D4A3E] text-white">إضافة ودمج الشعبة</button>
       </div>
     </div>
   </div>
@@ -1066,7 +1238,7 @@
           avgScore: "",
           methodology: "استند قياس نواتج التعلم إلى نتائج الاختبار النهائي واختبارات أعمال السنة والمشاركة والتكليفات البحثية والملاحظة المباشرة لجميع شعب المقرر."
         },
-        uploads: { specName: "", templateName: "", gradeFiles: [] },
+        uploads: { specName: "", templateName: "", gradeFiles: [], surveyFiles: [] },
         grades: { "A+": 0, "A": 0, "B+": 0, "B": 0, "C+": 0, "C": 0, "D+": 0, "D": 0, "F": 0, "W": 0, "DN": 0 },
         clos: [
           { id: "1.1", domain: "المعرفة والفهم", code: "ع١", text: "أدخل ناتج التعلم المعرفي الأول.", target: 75, actual: 90, comment: "تحقق المستهدف.", tool: "الاختبارات بأنواعها", sample: "• نموذج سؤال من الاختبار." },
@@ -1530,7 +1702,7 @@
         chipsBox.innerHTML = `<span class="text-xs text-slate-400">لم تُضف شعب بعد — أضف رقم الشعبة أعلاه.</span>`;
       } else {
         chipsBox.innerHTML = m.sectionsList.map((sec, idx) => `
-          <span class="inline-flex items-center gap-1.5 bg-white border border-sky-300 text-[#1E3A5F] px-3 py-1 rounded-full text-xs font-extrabold shadow-xs">
+          <span class="inline-flex items-center gap-1.5 bg-white border border-sky-300 text-[#0D4A3E] px-3 py-1 rounded-full text-xs font-extrabold shadow-xs">
             شعبة ${fmtNum(sec)}
             <button data-rm-sec="${idx}" type="button" class="text-rose-500 hover:text-rose-700 font-bold">✕</button>
           </span>
@@ -1551,15 +1723,45 @@
 
     function renderStep2(d) {
       const up = d.uploads;
-      document.getElementById("specStatusBadge").textContent = up.specName ? `✓ ${up.specName}` : "لم يُرفع بعد";
-      document.getElementById("specStatusBadge").className = up.specName ? "text-xs text-emerald-700 font-bold" : "text-xs text-slate-400 font-semibold";
+      if (!up.surveyFiles) up.surveyFiles = [];
 
+      // 1. Course Spec upload confirmation
+      document.getElementById("specStatusBadge").textContent = up.specName ? "✓ تم الرفع" : "لم يُرفع بعد";
+      document.getElementById("specStatusBadge").className = up.specName
+        ? "text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white"
+        : "text-xs text-slate-400 font-semibold";
+      const specBox = document.getElementById("uploadedSpecBox");
+      if (specBox) {
+        specBox.innerHTML = up.specName ? `
+          <div class="uploaded-ok-chip">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="uploaded-ok-badge">✓ تم الرفع</span>
+              <span class="truncate font-bold">${escHtml(up.specName)}</span>
+            </div>
+            <button id="btnRmSpec" type="button" class="text-rose-600 hover:text-rose-800 font-extrabold px-1 flex-shrink-0" title="حذف الملف">✕</button>
+          </div>
+        ` : "";
+        const btnRmSpec = document.getElementById("btnRmSpec");
+        if (btnRmSpec) {
+          btnRmSpec.addEventListener("click", () => {
+            up.specName = "";
+            renderStep2(d);
+            persistState();
+          });
+        }
+      }
 
-      document.getElementById("gradesFilesCount").textContent = `${fmtNum(up.gradeFiles.length)} ملف`;
+      // 2. Grades files upload confirmation
+      document.getElementById("gradesFilesCount").textContent = up.gradeFiles.length
+        ? `✓ تم رفع ${fmtNum(up.gradeFiles.length)} ملف`
+        : "٠ ملفات";
       document.getElementById("uploadedGradesList").innerHTML = up.gradeFiles.map((gf, i) => `
-        <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">
-          <span class="truncate font-semibold text-emerald-900">${escHtml(gf.name)} (${fmtNum(gf.count)} طالب)</span>
-          <button data-rm-gf="${i}" type="button" class="text-rose-500 font-bold mr-2">✕</button>
+        <div class="uploaded-ok-chip">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="uploaded-ok-badge">✓ تم الرفع</span>
+            <span class="truncate font-bold">${escHtml(gf.name)}${gf.count > 0 ? ` (${fmtNum(gf.count)} طالب)` : ""}</span>
+          </div>
+          <button data-rm-gf="${i}" type="button" class="text-rose-600 hover:text-rose-800 font-extrabold px-1 flex-shrink-0" title="حذف الملف">✕</button>
         </div>
       `).join("") || `<p class="text-slate-400 text-[11px]">ارفع كشفًا لكل شعبة أو ألصق التقديرات لدمجها تلقائيًا.</p>`;
       document.querySelectorAll("[data-rm-gf]").forEach(btn => {
@@ -1570,13 +1772,37 @@
         });
       });
 
-      document.getElementById("surveyFilesCount").textContent = `${fmtNum(d.surveySections.length)} شعب`;
-      document.getElementById("uploadedSurveyList").innerHTML = d.surveySections.map((s, i) => `
-        <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
-          <span class="font-semibold text-amber-900">${escHtml(s.name)} — ${fmtNum(s.n)} مستجيبًا</span>
-          ${d.surveySections.length > 1 ? `<button data-rm-surv="${i}" type="button" class="text-rose-500 font-bold">✕</button>` : ""}
+      // 3. Survey files & sections upload confirmation
+      const totalSurveyCount = Math.max(up.surveyFiles.length, d.surveySections.length);
+      document.getElementById("surveyFilesCount").textContent = up.surveyFiles.length
+        ? `✓ تم رفع ${fmtNum(up.surveyFiles.length)} ملف`
+        : `${fmtNum(d.surveySections.length)} شعب`;
+
+      const surveyFileChips = up.surveyFiles.map((sf, i) => `
+        <div class="uploaded-ok-chip">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="uploaded-ok-badge">✓ تم الرفع</span>
+            <span class="truncate font-bold">${escHtml(sf.name)}${sf.parsed && sf.n ? ` (${fmtNum(sf.n)} مستجيبًا)` : ""}</span>
+          </div>
+          <button data-rm-sf="${i}" type="button" class="text-rose-600 hover:text-rose-800 font-extrabold px-1 flex-shrink-0" title="حذف الملف">✕</button>
         </div>
       `).join("");
+
+      const surveySecChips = !up.surveyFiles.length ? d.surveySections.map((s, i) => `
+        <div class="flex items-center justify-between bg-[#FAF8F4] border border-[#E5DEC9] rounded-xl px-2.5 py-1.5">
+          <span class="font-bold text-slate-700 truncate">${escHtml(s.name)} — ${fmtNum(s.n)} مستجيبًا</span>
+          ${d.surveySections.length > 1 ? `<button data-rm-surv="${i}" type="button" class="text-rose-500 font-bold">✕</button>` : ""}
+        </div>
+      `).join("") : "";
+
+      document.getElementById("uploadedSurveyList").innerHTML = (surveyFileChips + surveySecChips) || `<p class="text-slate-400 text-[11px]">ارفع ملف أو صورة التقييم من «أكاديمي» ليظهر هنا فورًا.</p>`;
+      document.querySelectorAll("[data-rm-sf]").forEach(btn => {
+        btn.addEventListener("click", e => {
+          up.surveyFiles.splice(Number(e.target.getAttribute("data-rm-sf")), 1);
+          renderStep2(d);
+          persistState();
+        });
+      });
       document.querySelectorAll("[data-rm-surv]").forEach(btn => {
         btn.addEventListener("click", e => {
           d.surveySections.splice(Number(e.target.getAttribute("data-rm-surv")), 1);
@@ -1585,11 +1811,17 @@
         });
       });
 
-      document.getElementById("evidenceFilesCount").textContent = `${fmtNum(d.evidenceItems.length)} شاهد`;
+      // 4. Evidence files upload confirmation
+      document.getElementById("evidenceFilesCount").textContent = d.evidenceItems.length
+        ? `✓ تم رفع ${fmtNum(d.evidenceItems.length)} ملف`
+        : "٠ ملفات";
       document.getElementById("uploadedEvidenceList").innerHTML = d.evidenceItems.map((ev, i) => `
-        <div class="flex items-center justify-between bg-purple-50 border border-purple-200 rounded-lg px-2.5 py-1.5">
-          <span class="truncate font-semibold text-purple-900">${escHtml(ev.category)}: ${escHtml(ev.name)}</span>
-          <button data-rm-ev="${i}" type="button" class="text-rose-500 font-bold mr-2">✕</button>
+        <div class="uploaded-ok-chip">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="uploaded-ok-badge">✓ تم الرفع</span>
+            <span class="truncate font-bold">${escHtml(ev.name)}</span>
+          </div>
+          <button data-rm-ev="${i}" type="button" class="text-rose-600 hover:text-rose-800 font-extrabold px-1 flex-shrink-0" title="حذف الملف">✕</button>
         </div>
       `).join("") || `<p class="text-slate-400 text-[11px]">ارفع نماذج الاختبار النهائي وأعمال السنة لتجميعها في الملف الرابع.</p>`;
       document.querySelectorAll("[data-rm-ev]").forEach(btn => {
@@ -1676,7 +1908,7 @@
       const recBox = document.getElementById("recsEditorList");
       recBox.innerHTML = d.recommendations.map((r, i) => `
         <div class="flex items-start gap-1.5">
-          <span class="text-xs font-bold text-[#1E3A5F] mt-1.5">${fmtNum(i + 1)}-</span>
+          <span class="text-xs font-bold text-[#0D4A3E] mt-1.5">${fmtNum(i + 1)}-</span>
           <textarea data-ri="${i}" rows="2" class="r-inp flex-1 rounded-lg border border-slate-300 px-2 py-1 text-xs">${escHtml(r)}</textarea>
           <button data-del-r="${i}" type="button" class="text-rose-500 font-bold text-xs mt-1">✕</button>
         </div>
@@ -1701,7 +1933,7 @@
 
       const sBar = document.getElementById("surveySectionsBar");
       sBar.innerHTML = d.surveySections.map((sec, idx) => `
-        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border ${idx === state.activeSurveySecIdx ? "bg-[#1E3A5F] text-white border-[#1E3A5F]" : "bg-slate-50 text-slate-700 border-slate-200"}">
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border ${idx === state.activeSurveySecIdx ? "bg-[#0D4A3E] text-white border-[#1E3A5F]" : "bg-slate-50 text-slate-700 border-slate-200"}">
           <button data-ss="${idx}" type="button" class="text-xs font-bold">${escHtml(sec.name)}</button>
           <span class="text-[11px]">ن=</span>
           <input data-sn="${idx}" type="number" min="1" value="${sec.n}" class="sn-inp w-12 text-center rounded text-slate-900 bg-white text-xs font-bold py-0.5" />
@@ -1726,7 +1958,7 @@
           </tr>
         `;
       }).join("");
-      sh += `<tr class="bg-[#E4EDF5] font-extrabold text-[#1E3A5F]"><td colspan="7" class="border border-slate-200 py-1.5 text-center">المتوسط الكلي المدمج (${fmtNum(ss.totalN)} مستجيبًا)</td><td class="border border-slate-200 text-center">${fmtFixed(ss.overallMean)}</td><td class="border border-slate-200 text-center">${fmtFixed(ss.overallRel)}%</td><td class="border border-slate-200 text-center">${fmtFixed(ss.overallPos)}%</td></tr>`;
+      sh += `<tr class="bg-[#E4EDF5] font-extrabold text-[#0D4A3E]"><td colspan="7" class="border border-slate-200 py-1.5 text-center">المتوسط الكلي المدمج (${fmtNum(ss.totalN)} مستجيبًا)</td><td class="border border-slate-200 text-center">${fmtFixed(ss.overallMean)}</td><td class="border border-slate-200 text-center">${fmtFixed(ss.overallRel)}%</td><td class="border border-slate-200 text-center">${fmtFixed(ss.overallPos)}%</td></tr>`;
       stBody.innerHTML = sh;
       stBody.querySelectorAll(".sv-inp").forEach(inp => {
         inp.addEventListener("change", e => {
@@ -1741,7 +1973,7 @@
       const strBox = document.getElementById("strengthsPreviewList");
       strBox.innerHTML = d.evalStrengths.map((st, i) => `
         <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
-          <input data-sti="${i}" data-stf="title" value="${escHtml(st.title)}" class="st-inp w-full font-bold text-[#1E3A5F] bg-white border border-slate-200 rounded px-2 py-0.5 text-xs" />
+          <input data-sti="${i}" data-stf="title" value="${escHtml(st.title)}" class="st-inp w-full font-bold text-[#0D4A3E] bg-white border border-slate-200 rounded px-2 py-0.5 text-xs" />
           <textarea data-sti="${i}" data-stf="body" rows="2" class="st-inp w-full bg-white border border-slate-200 rounded px-2 py-0.5 text-xs">${escHtml(st.body)}</textarea>
         </div>
       `).join("");
@@ -2488,19 +2720,27 @@
           text = await extractTextFromAnyFile(f);
           extractCourseMetadataFromText(text, f.name);
           const parsed = parseSurveyRowsFromText(text);
+          if (!state.data.uploads.surveyFiles) state.data.uploads.surveyFiles = [];
           if (parsed.rows.length >= 5) {
             while (parsed.rows.length < 24) parsed.rows.push([70, 20, 6.7, 3.3, 0]);
             state.data.surveySections.push({ name: f.name.replace(/\.[^.]+$/, ""), n: parsed.detectedN, rows: parsed.rows });
+            state.data.uploads.surveyFiles.push({ name: f.name, parsed: true, n: parsed.detectedN });
             addedSecs++;
+          } else {
+            state.data.uploads.surveyFiles.push({ name: f.name, parsed: false, n: 0 });
           }
-        } catch (err) {}
+        } catch (err) {
+          if (!state.data.uploads.surveyFiles) state.data.uploads.surveyFiles = [];
+          state.data.uploads.surveyFiles.push({ name: f.name, parsed: false, n: 0 });
+        }
       }
       if (addedSecs > 0) {
         state.data.evalStrengths = generateAutoStrengths(state.data);
         renderAll();
-        showToast(`تم استيراد ودمج ${fmtNum(addedSecs)} شعبة من ملفات التقييم.`);
+        showToast(`✓ تم رفع الملف واستيراد ${fmtNum(addedSecs)} شعبة من تقييم الطلاب.`);
       } else {
-        showToast("لم يُعثر على جدول نسب نصّي واضح؛ استخدم زر «لصق جدول الـ ٢٤ بندًا» لإدخاله بسرعة.");
+        renderAll();
+        showToast("✓ تم رفع ملف التقييم؛ يمكنك مراجعة الأرقام أو لصق الجدول في الخطوة ٣.");
       }
       e.target.value = "";
     });
@@ -2645,6 +2885,56 @@
     });
 
     window.addEventListener("DOMContentLoaded", () => renderAll());
+
+    // ==================== PWA INSTALL & SERVICE WORKER ====================
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+    const btnInstallPwa = document.getElementById("btnInstallPwa");
+    if (btnInstallPwa) {
+      btnInstallPwa.addEventListener("click", async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          if (choice && choice.outcome === "accepted") {
+            showToast("جارٍ تثبيت التطبيق على شاشتك الرئيسية...");
+          }
+        } else {
+          showToast("لتثبيت التطبيق: من قائمة المتصفح (⋮ أو زر المشاركة) اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».");
+        }
+      });
+    }
+    if ("serviceWorker" in navigator && location.protocol === "https:") {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    // Options popover & mobile bottom navigation wiring
+    const btnOptionsMenu = document.getElementById("btnOptionsMenu");
+    const optionsMenuPanel = document.getElementById("optionsMenuPanel");
+    const btnCloseOptionsMenu = document.getElementById("btnCloseOptionsMenu");
+    if (btnOptionsMenu && optionsMenuPanel) {
+      btnOptionsMenu.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isHidden = optionsMenuPanel.classList.toggle("hidden");
+        btnOptionsMenu.setAttribute("aria-expanded", String(!isHidden));
+      });
+      if (btnCloseOptionsMenu) {
+        btnCloseOptionsMenu.addEventListener("click", () => optionsMenuPanel.classList.add("hidden"));
+      }
+      document.addEventListener("click", (e) => {
+        if (!optionsMenuPanel.contains(e.target) && !btnOptionsMenu.contains(e.target)) {
+          optionsMenuPanel.classList.add("hidden");
+        }
+      });
+    }
+    document.querySelectorAll(".mobile-nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => goStep(Number(btn.getAttribute("data-mstep"))));
+    });
   </script>
 </body>
 </html>
