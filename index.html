@@ -472,163 +472,214 @@
 
     <!-- ==================== STEP 2: ORDERED FILE UPLOADS ==================== -->
     <section id="step-1" class="space-y-5">
-      <!-- Single-Course Notice + Auto-Extraction Banner -->
-      <div class="app-card p-4 sm:p-5 border-r-4 border-r-[#0D4A3E]">
-        <div class="flex flex-wrap items-start justify-between gap-3">
+      <!-- Clear 4-Step Orientation Hero -->
+      <div class="app-card p-5 border-r-4 border-r-[#0D4A3E]">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold text-[#0D4A3E]">الخطوة ١: رفع ملفات المادة (مادة واحدة فقط) والاستخلاص التلقائي</h2>
+            <div class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#0D4A3E] bg-[#E3F2EE] px-2.5 py-0.5 rounded-full mb-1.5">
+              <span>الخطوة ١ من ٤</span>
+              <span>•</span>
+              <span>مادة دراسية واحدة فقط</span>
+            </div>
+            <h2 class="text-base sm:text-xl font-extrabold text-[#0D4A3E]">ارفع ملفات المادة لنُجهّز لك التقارير الأربعة تلقائيًا</h2>
             <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-              <strong>تنبيه مهم:</strong> يُرجى رفع الملفات التي تخص <strong>مادة دراسية واحدة فقط</strong> (سواء كانت شعبة واحدة أو عدة شعب/قاعات). سيقرأ النظام الملفات المرفوعة داخل متصفحك تلقائيًا ويستنتج منها <strong>عدد الشعب وأرقامها</strong> ويستخلص <strong>جميع البيانات الأساسية للمقرر</strong> (الاسم، الرمز، القسم، البرنامج، الكلية، المؤسسة، العام والفصل، أستاذ المقرر، وأعداد الطلاب) لتظهر جاهزة في الخطوة التالية.
+              جميع الخانات <strong>اختيارية</strong> وتعمل محليًا داخل جهازك (Word، PDF، Excel، أو صور). ارفع ملفات <strong>مادة واحدة</strong> (لشعبة أو عدة شعب)، وسنستخلص البيانات ونبني التقارير تلقائيًا.
             </p>
           </div>
-          <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 whitespace-nowrap">
-            ✨ استخلاص تلقائي من Word وPDF وExcel والصور (JPG/PNG)
-          </span>
+          <button id="btnStep2Back" type="button" class="text-xs bg-[#FAF8F4] hover:bg-[#F0EBE0] text-[#0D4A3E] border border-[#D8CEBC] px-3.5 py-2 rounded-xl font-extrabold transition whitespace-nowrap shadow-sm">
+            ✨ جرّب مثالًا جاهزًا
+          </button>
         </div>
-        <!-- Optional Uploads Notice & Desired Reports Selector -->
-        <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="text-[#0D4A3E] font-bold">
-            ✓ جميع خانات الرفع <strong>اختيارية</strong> — ارفع فقط ما تحتاجه للتقرير المطلوب، أو تخطَّ الرفع مباشرةً:
+
+        <!-- Visual 4-Step Mini Roadmap -->
+        <div class="mt-4 pt-3.5 border-t border-[#EFECE4] grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <div class="flex items-center gap-2 bg-[#E3F2EE]/70 border border-[#C2DFD7] rounded-xl px-3 py-2">
+            <span class="w-6 h-6 rounded-full bg-[#0D4A3E] text-white font-extrabold flex items-center justify-center flex-shrink-0 text-[11px]">١</span>
+            <div class="min-w-0">
+              <div class="font-extrabold text-[#0D4A3E] truncate">ارفع ملفات المادة</div>
+              <div class="text-[10px] text-slate-600 truncate">توصيف، درجات، تقييم، نماذج</div>
+            </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-slate-200 cursor-pointer font-bold text-[#0D4A3E]">
+          <div class="flex items-center gap-2 bg-[#FAF8F4] border border-[#E8E2D6] rounded-xl px-3 py-2">
+            <span class="w-6 h-6 rounded-full bg-[#E8E2D6] text-[#0D4A3E] font-extrabold flex items-center justify-center flex-shrink-0 text-[11px]">٢</span>
+            <div class="min-w-0">
+              <div class="font-bold text-slate-800 truncate">راجع البيانات الأساسية</div>
+              <div class="text-[10px] text-slate-500 truncate">تُعبّأ تلقائيًا وقابلة للتعديل</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 bg-[#FAF8F4] border border-[#E8E2D6] rounded-xl px-3 py-2">
+            <span class="w-6 h-6 rounded-full bg-[#E8E2D6] text-[#0D4A3E] font-extrabold flex items-center justify-center flex-shrink-0 text-[11px]">٣</span>
+            <div class="min-w-0">
+              <div class="font-bold text-slate-800 truncate">دقّق النتائج والنواتج</div>
+              <div class="text-[10px] text-slate-500 truncate">الدرجات، النواتج، التقييم</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 bg-[#FAF8F4] border border-[#E8E2D6] rounded-xl px-3 py-2">
+            <span class="w-6 h-6 rounded-full bg-[#E8E2D6] text-[#0D4A3E] font-extrabold flex items-center justify-center flex-shrink-0 text-[11px]">٤</span>
+            <div class="min-w-0">
+              <div class="font-bold text-slate-800 truncate">صدّر التقارير الأربعة</div>
+              <div class="text-[10px] text-slate-500 truncate">PDF للطباعة وWord للتعديل</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clean 2x2 Sequenced Upload Cards (1 -> 2 -> 3 -> 4) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- 1. Course Specification -->
+        <div class="bg-white rounded-2xl p-5 border border-[#E8E2D6] shadow-sm flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-full bg-[#0D4A3E] text-white text-xs font-extrabold flex items-center justify-center flex-shrink-0">١</span>
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900 leading-tight">توصيف المقرر <span class="text-[11px] font-semibold text-slate-400">(اختياري)</span></h3>
+                <p class="text-[11px] text-[#0D4A3E] font-semibold">يستخرج: بيانات المقرر + نواتج التعلم + طرق التقييم</p>
+              </div>
+            </div>
+            <span id="specStatusBadge" class="text-[11px] text-slate-400 font-bold whitespace-nowrap">لم يُرفع بعد</span>
+          </div>
+          <label class="flex flex-col items-center justify-center border-2 border-dashed border-[#C9D8D3] hover:border-[#0D4A3E] bg-[#F5FAF8] rounded-xl p-4 cursor-pointer transition mt-1">
+            <span class="text-xs font-bold text-[#0D4A3E]">اضغط لرفع ملف توصيف المقرر</span>
+            <span class="text-[11px] text-slate-500 mt-1">PDF, DOCX, DOC, JPG, PNG</span>
+            <input id="inputSpecFile" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,image/*" class="hidden" />
+          </label>
+          <div class="mt-2 text-[11px] text-emerald-800 bg-emerald-50/70 border border-emerald-200/70 rounded-lg px-2.5 py-1 font-semibold">
+            ✓ نموذج تقرير المقرر المعتمد (TP-154) مدمج تلقائيًا في المنصة
+          </div>
+          <div id="uploadedSpecBox" class="mt-2.5"></div>
+        </div>
+
+        <!-- 2. Grades / Results -->
+        <div class="bg-white rounded-2xl p-5 border border-[#E8E2D6] shadow-sm flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-full bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center flex-shrink-0">٢</span>
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900 leading-tight">كشوف الدرجات والنتائج <span class="text-[11px] font-semibold text-slate-400">(اختياري)</span></h3>
+                <p class="text-[11px] text-emerald-800 font-semibold">يستخرج: التقديرات + أعداد الطلاب وأرقام الشعب</p>
+              </div>
+            </div>
+            <span id="gradesFilesCount" class="text-[11px] font-bold text-emerald-700 whitespace-nowrap">٠ ملفات</span>
+          </div>
+          <label class="flex flex-col items-center justify-center border-2 border-dashed border-emerald-300 hover:border-emerald-600 bg-emerald-50/40 rounded-xl p-4 cursor-pointer transition mt-1">
+            <span class="text-xs font-bold text-emerald-800">اضغط لرفع كشف أو كشوف الدرجات (متعدد)</span>
+            <span class="text-[11px] text-slate-500 mt-1">PDF, XLSX, XLS, CSV, JPG, PNG</span>
+            <input id="inputGradesFiles" type="file" multiple accept=".xlsx,.xls,.csv,.pdf,.jpg,.jpeg,.png,.webp,image/*" class="hidden" />
+          </label>
+          <button id="btnOpenRosterModal" type="button" class="mt-2 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 rounded-lg font-bold transition">
+            أو لصق كشف الدرجات نصيًا
+          </button>
+          <div id="uploadedGradesList" class="mt-2.5 space-y-1.5 text-xs flex-1"></div>
+        </div>
+
+        <!-- 3. Student Evaluation (Academi) -->
+        <div class="bg-white rounded-2xl p-5 border border-[#E8E2D6] shadow-sm flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-full bg-amber-600 text-white text-xs font-extrabold flex items-center justify-center flex-shrink-0">٣</span>
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900 leading-tight">تقييم الطلاب من «أكاديمي» <span class="text-[11px] font-semibold text-slate-400">(اختياري)</span></h3>
+                <p class="text-[11px] text-amber-800 font-semibold">يستخرج: دمج الـ ٢٤ بندًا + نقاط القوة وخطط التحسين</p>
+              </div>
+            </div>
+            <span id="surveyFilesCount" class="text-[11px] font-bold text-amber-700 whitespace-nowrap">٠ شعب</span>
+          </div>
+          <label class="flex flex-col items-center justify-center border-2 border-dashed border-amber-300 hover:border-amber-600 bg-amber-50/40 rounded-xl p-4 cursor-pointer transition mt-1">
+            <span class="text-xs font-bold text-amber-900">اضغط لرفع ملفات تقييم الشعب (متعدد)</span>
+            <span class="text-[11px] text-slate-500 mt-1">PDF, XLSX, XLS, CSV, JPG, PNG</span>
+            <input id="inputSurveyFiles" type="file" multiple accept=".xlsx,.xls,.csv,.pdf,.jpg,.jpeg,.png,.webp,image/*" class="hidden" />
+          </label>
+          <button id="btnOpenSurveyPasteModal" type="button" class="mt-2 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 rounded-lg font-bold transition">
+            أو لصق جدول الـ ٢٤ بندًا لشعبة
+          </button>
+          <div id="uploadedSurveyList" class="mt-2.5 space-y-1.5 text-xs flex-1"></div>
+        </div>
+
+        <!-- 4. Exam Samples & Coursework Evidence -->
+        <div class="bg-white rounded-2xl p-5 border border-[#E8E2D6] shadow-sm flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-full bg-purple-700 text-white text-xs font-extrabold flex items-center justify-center flex-shrink-0">٤</span>
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900 leading-tight">نماذج الاختبارات وأعمال السنة <span class="text-[11px] font-semibold text-slate-400">(اختياري)</span></h3>
+                <p class="text-[11px] text-purple-800 font-semibold">يستخرج: أسئلة نواتج التعلم + فهرس الشواهد الكامل</p>
+              </div>
+            </div>
+            <span id="evidenceFilesCount" class="text-[11px] font-bold text-purple-700 whitespace-nowrap">٠ ملفات</span>
+          </div>
+          <div class="mb-2 mt-1">
+            <select id="evidenceCategorySelect" class="w-full rounded-lg border border-purple-200 bg-purple-50/40 px-2.5 py-1.5 text-xs font-bold text-purple-900 focus:outline-none">
+              <option value="نموذج الاختبار النهائي">التصنيف الافتراضي: نموذج الاختبار النهائي (يُكتشف تلقائيًا من الاسم)</option>
+              <option value="اختبار أعمال السنة">التصنيف الافتراضي: اختبار أعمال السنة</option>
+              <option value="تكليفات وأنشطة ومشاريع">التصنيف الافتراضي: تكليفات وأنشطة ومشاريع</option>
+            </select>
+          </div>
+          <label class="flex flex-col items-center justify-center border-2 border-dashed border-purple-300 hover:border-purple-600 bg-purple-50/40 rounded-xl p-4 cursor-pointer transition">
+            <span class="text-xs font-bold text-purple-900">اضغط لرفع نماذج الاختبارات (متعدد)</span>
+            <span class="text-[11px] text-slate-500 mt-1">PDF, Word, PNG, JPG</span>
+            <input id="inputEvidenceFiles" type="file" multiple accept=".pdf,.docx,.doc,image/*" class="hidden" />
+          </label>
+          <div id="uploadedEvidenceList" class="mt-2.5 space-y-1.5 text-xs flex-1"></div>
+        </div>
+      </div>
+
+      <!-- Live Auto-Extracted Summary + Reports Selector -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-[#E8E2D6] shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-[#0D4A3E]">ملخص ما تم استخلاصه تلقائيًا حتى الآن:</span>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="text-slate-500 font-bold">التقارير المطلوبة:</span>
+            <label class="inline-flex items-center gap-1 bg-[#FAF8F4] px-2 py-1 rounded-lg border border-[#E8E2D6] cursor-pointer font-bold text-[#0D4A3E]">
               <input type="checkbox" class="report-opt-cb accent-[#0D4A3E]" value="course" checked />
               <span>١. تقرير المقرر</span>
             </label>
-            <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-slate-200 cursor-pointer font-bold text-[#0D4A3E]">
+            <label class="inline-flex items-center gap-1 bg-[#FAF8F4] px-2 py-1 rounded-lg border border-[#E8E2D6] cursor-pointer font-bold text-[#0D4A3E]">
               <input type="checkbox" class="report-opt-cb accent-[#0D4A3E]" value="clo" checked />
               <span>٢. قياس النواتج</span>
             </label>
-            <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-slate-200 cursor-pointer font-bold text-[#0D4A3E]">
+            <label class="inline-flex items-center gap-1 bg-[#FAF8F4] px-2 py-1 rounded-lg border border-[#E8E2D6] cursor-pointer font-bold text-[#0D4A3E]">
               <input type="checkbox" class="report-opt-cb accent-[#0D4A3E]" value="eval" checked />
               <span>٣. تقييم المقرر</span>
             </label>
-            <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-slate-200 cursor-pointer font-bold text-[#0D4A3E]">
+            <label class="inline-flex items-center gap-1 bg-[#FAF8F4] px-2 py-1 rounded-lg border border-[#E8E2D6] cursor-pointer font-bold text-[#0D4A3E]">
               <input type="checkbox" class="report-opt-cb accent-[#0D4A3E]" value="evidence" checked />
-              <span>٤. النماذج والشواهد</span>
+              <span>٤. الشواهد</span>
             </label>
           </div>
         </div>
-        <div id="autoExtractSummaryBar" class="mt-3 pt-3 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
-          <div class="bg-white/90 rounded-lg px-2.5 py-1.5 border border-slate-200/80">
+
+        <div id="autoExtractSummaryBar" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+          <div class="bg-[#FAF8F4] rounded-xl px-3 py-2 border border-[#ECE7DC]">
             <span class="text-slate-500 block text-[11px]">المقرر المستخلص</span>
             <strong id="extCourseName" class="text-[#0D4A3E]">بانتظار رفع الملفات...</strong>
           </div>
-          <div class="bg-white/90 rounded-lg px-2.5 py-1.5 border border-slate-200/80">
+          <div class="bg-[#FAF8F4] rounded-xl px-3 py-2 border border-[#ECE7DC]">
             <span class="text-slate-500 block text-[11px]">الرمز</span>
             <strong id="extCourseCode" class="text-[#1D7A8A]">—</strong>
           </div>
-          <div class="bg-white/90 rounded-lg px-2.5 py-1.5 border border-slate-200/80">
+          <div class="bg-[#FAF8F4] rounded-xl px-3 py-2 border border-[#ECE7DC]">
             <span class="text-slate-500 block text-[11px]">أستاذ المقرر</span>
             <strong id="extInstructor" class="text-slate-800">—</strong>
           </div>
-          <div class="bg-white/90 rounded-lg px-2.5 py-1.5 border border-slate-200/80">
+          <div class="bg-[#FAF8F4] rounded-xl px-3 py-2 border border-[#ECE7DC]">
             <span class="text-slate-500 block text-[11px]">الشعب المستنتجة</span>
             <strong id="extSections" class="text-emerald-700">٠ شعب</strong>
           </div>
-          <div class="bg-white/90 rounded-lg px-2.5 py-1.5 border border-slate-200/80">
+          <div class="bg-[#FAF8F4] rounded-xl px-3 py-2 border border-[#ECE7DC]">
             <span class="text-slate-500 block text-[11px]">الطلاب المحتسبون</span>
             <strong id="extStudents" class="text-amber-700">٠ طالب</strong>
           </div>
         </div>
       </div>
 
-      <!-- Part A: Course Specification (Official TP-154 Course Report Template is Built-In) -->
-      <div class="bg-white rounded-2xl p-5 border border-[#E8E2D6] shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[#E3F2EE] text-[#0D4A3E]">أولًا: توصيف المقرر (اختياري)</span>
-            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">✓ نموذج تقرير المقرر المعتمد (TP-154) مدمج تلقائيًا في النظام</span>
-          </div>
-          <span id="specStatusBadge" class="text-xs text-slate-400 font-semibold">لم يُرفع بعد</span>
-        </div>
-        <h3 class="text-sm font-extrabold text-slate-800 mb-1">رفع ملف توصيف المقرر (PDF أو Word أو صورة JPG/PNG)</h3>
-        <p class="text-xs text-slate-500 mb-3">يُستخلص منه تلقائيًا اسم المقرر ورمزه والقسم والبرنامج والكلية والمؤسسة ونواتج التعلم المعتمدة.</p>
-        <label class="flex flex-col items-center justify-center border-2 border-dashed border-[#C9D8D3] hover:border-[#0D4A3E] bg-[#F5FAF8] rounded-xl p-4 cursor-pointer transition">
-          <span class="text-xs font-bold text-[#0D4A3E]">اضغط لاختيار ملف توصيف المقرر</span>
-          <span class="text-[11px] text-slate-500 mt-1">PDF, DOCX, DOC, JPG, PNG</span>
-          <input id="inputSpecFile" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,image/*" class="hidden" />
-        </label>
-        <div id="uploadedSpecBox" class="mt-3"></div>
-      </div>
-
-      <!-- Part B: Grades, Academi Survey & Exam Evidence (Multi-Section) -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <!-- 3A. Results / Grades (Multiple Files Supported) -->
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">ثانيًا (أ): ملفات النتائج (اختياري)</span>
-            <span id="gradesFilesCount" class="text-xs font-bold text-emerald-700">٠ ملفات</span>
-          </div>
-          <h3 class="text-sm font-extrabold text-slate-800 mb-1">كشوف الدرجات (PDF أو Excel أو صور JPG/PNG)</h3>
-          <p class="text-xs text-slate-500 mb-3">يمكنك رفع ملف واحد أو عدة ملفات لجميع الشعب؛ وسيتم دمج جميع الطلاب تلقائيًا في إحصاء واحد.</p>
-          <label class="flex flex-col items-center justify-center border-2 border-dashed border-emerald-300 hover:border-emerald-600 bg-emerald-50/40 rounded-xl p-4 cursor-pointer transition">
-            <span class="text-xs font-bold text-emerald-800">رفع ملف / ملفات النتائج (متعدد)</span>
-            <span class="text-[11px] text-slate-500 mt-1">XLSX, XLS, CSV, PDF, JPG, PNG</span>
-            <input id="inputGradesFiles" type="file" multiple accept=".xlsx,.xls,.csv,.pdf,.jpg,.jpeg,.png,.webp,image/*" class="hidden" />
-          </label>
-          <button id="btnOpenRosterModal" type="button" class="mt-2.5 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 rounded-lg font-bold transition">
-            أو لصق كشف الدرجات نصيًا
-          </button>
-          <div id="uploadedGradesList" class="mt-3 space-y-1.5 text-xs flex-1"></div>
-        </div>
-
-        <!-- 3B. Student Course Evaluation (Academi - Multiple Files Supported) -->
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">ثانيًا (ب): تقييم الطلاب (اختياري)</span>
-            <span id="surveyFilesCount" class="text-xs font-bold text-amber-700">٠ شعب</span>
-          </div>
-          <h3 class="text-sm font-extrabold text-slate-800 mb-1">تقييم المقرر من «أكاديمي» (PDF أو Excel أو صور JPG/PNG)</h3>
-          <p class="text-xs text-slate-500 mb-3">ارفع ملف كل شعبة (أو ألصق نسبها) ليتم دمج جميع الشعب بالمتوسط المرجّح في تقرير تقييم واحد.</p>
-          <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 hover:border-amber-600 bg-amber-50/40 rounded-xl p-4 cursor-pointer transition">
-            <span class="text-xs font-bold text-slate-600">رفع ملف / ملفات تقييم «أكاديمي»</span>
-            <span class="text-[11px] text-slate-500 mt-1">XLSX, XLS, CSV, PDF, JPG, PNG</span>
-            <input id="inputSurveyFiles" type="file" multiple accept=".xlsx,.xls,.csv,.pdf,.jpg,.jpeg,.png,.webp,image/*" class="hidden" />
-          </label>
-          <button id="btnOpenSurveyPasteModal" type="button" class="mt-2.5 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 rounded-lg font-bold transition">
-            أو لصق جدول الـ ٢٤ بندًا لشعبة
-          </button>
-          <div id="uploadedSurveyList" class="mt-3 space-y-1.5 text-xs flex-1"></div>
-        </div>
-
-        <!-- 3C. Exam Samples & Coursework Evidence (4th File) -->
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-purple-100 text-purple-800">ثانيًا (ج): نماذج وشواهد (اختياري)</span>
-            <span id="evidenceFilesCount" class="text-xs font-bold text-purple-700">٠ ملفات</span>
-          </div>
-          <h3 class="text-sm font-extrabold text-slate-800 mb-1">نماذج الاختبارات وأعمال السنة</h3>
-          <p class="text-xs text-slate-500 mb-2">ارفع نماذج الاختبار النهائي وأعمال السنة (PDF أو صور) لتجميعها في الملف الرابع «نماذج وشواهد المقرر».</p>
-          <div class="mb-2">
-            <select id="evidenceCategorySelect" class="w-full rounded-lg border border-purple-200 bg-purple-50/40 px-2.5 py-1.5 text-xs font-bold text-purple-900 focus:outline-none">
-              <option value="نموذج الاختبار النهائي">تصنيف الملف: نموذج الاختبار النهائي</option>
-              <option value="نموذج اختبار أعمال السنة">تصنيف الملف: نموذج اختبار أعمال السنة</option>
-              <option value="شواهد وأنشطة وتكليفات المقرر">تصنيف الملف: شواهد وأنشطة وتكليفات المقرر</option>
-            </select>
-          </div>
-          <label class="flex flex-col items-center justify-center border-2 border-dashed border-purple-300 hover:border-purple-600 bg-purple-50/40 rounded-xl p-4 cursor-pointer transition">
-            <span class="text-xs font-bold text-purple-900">رفع نماذج الاختبارات (PDF أو صور)</span>
-            <span class="text-[11px] text-slate-500 mt-1">PDF, Word, PNG, JPG</span>
-            <input id="inputEvidenceFiles" type="file" multiple accept=".pdf,.docx,.doc,image/*" class="hidden" />
-          </label>
-          <div id="uploadedEvidenceList" class="mt-3 space-y-1.5 text-xs flex-1"></div>
-        </div>
-      </div>
-
-      <!-- Navigation Footer -->
-      <div class="flex items-center justify-between pt-2">
-        <button id="btnStep2Back" type="button" class="text-xs sm:text-sm bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-4 py-2 rounded-xl font-bold transition">
-          تعبئة مثال افتراضي للتجربة
+      <!-- Step 1 Bottom Navigation Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <button id="btnSkipUploads" type="button" class="text-xs sm:text-sm bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-4 py-2.5 rounded-xl font-bold transition">
+          تخطّي الرفع والإدخال اليدوي
         </button>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btnSkipUploads" type="button" class="text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-4 py-2 rounded-xl font-bold transition">
-            تخطّي الرفع والإدخال اليدوي ←
-          </button>
-          <button id="btnStep2Next" type="button" class="text-xs sm:text-sm bg-[#0D4A3E] hover:bg-[#0A3A30] text-white px-5 py-2 rounded-xl font-bold shadow-sm transition">
-            التالي: مراجعة البيانات الأساسية المستخلصة ←
-          </button>
-        </div>
+        <button id="btnStep2Next" type="button" class="text-xs sm:text-sm bg-[#0D4A3E] hover:bg-[#0A3A30] text-white px-6 py-2.5 rounded-xl font-extrabold shadow-sm transition">
+          التالي: مراجعة البيانات الأساسية (الخطوة ٢) ←
+        </button>
       </div>
     </section>
 
@@ -644,10 +695,6 @@
           <div class="flex items-center gap-2">
             <button id="btnRefreshToday" type="button" class="text-xs bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 px-3 py-1.5 rounded-lg font-bold transition">
               تحديث لتاريخ اليوم
-            </button>
-            <button id="btnStep2BackToUpload" type="button" class="text-xs sm:text-sm bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-4 py-2 rounded-xl font-bold transition">→ السابق: رفع ملفات المادة</button>
-          <button id="btnStep1Next" type="button" class="text-xs sm:text-sm bg-[#0D4A3E] hover:bg-[#0A3A30] text-white px-5 py-2 rounded-xl font-bold shadow-sm transition">
-              التالي: مراجعة التحليل والإحصاءات ←
             </button>
           </div>
         </div>
@@ -776,10 +823,29 @@
           </div>
         </div>
       </div>
+      <!-- Step 2 Bottom Navigation Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <button id="btnStep2BackToUpload" type="button" class="text-xs sm:text-sm bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-4 py-2.5 rounded-xl font-bold transition">
+          → السابق: رفع الملفات (الخطوة ١)
+        </button>
+        <button id="btnStep1Next" type="button" class="text-xs sm:text-sm bg-[#0D4A3E] hover:bg-[#0A3A30] text-white px-6 py-2.5 rounded-xl font-extrabold shadow-sm transition">
+          التالي: التحليل والمراجعة (الخطوة ٣) ←
+        </button>
+      </div>
     </section>
 
     <!-- ==================== STEP 3: REVIEW & ANALYTICS ==================== -->
     <section id="step-3" class="hidden space-y-5">
+      <!-- Step 3 Clear Header -->
+      <div class="app-card p-4 sm:p-5 border-r-4 border-r-[#0D4A3E] flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#0D4A3E] bg-[#E3F2EE] px-2.5 py-0.5 rounded-full mb-1">الخطوة ٣ من ٤</div>
+          <h2 class="text-base sm:text-lg font-extrabold text-[#0D4A3E]">التحليل والمراجعة قبل التصدير</h2>
+          <p class="text-xs text-slate-600 mt-0.5">تنقّل بين التبويبات الأربعة بالترتيب (أ ← ب ← ج ← د) لمراجعة الدرجات ونواتج التعلم وتقييم الطلاب والشواهد، وأي تعديل ينعكس فورًا على التقارير.</p>
+        </div>
+
+      </div>
+
       <!-- Review Sub-navigation -->
       <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap gap-2">
@@ -788,9 +854,7 @@
           <button data-review="survey" type="button" class="review-subbtn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">ج. تقييم الطلاب المدمج</button>
           <button data-review="evidence" type="button" class="review-subbtn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">د. النماذج والشواهد</button>
         </div>
-        <button id="btnStep3Next" type="button" class="text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-xl font-bold transition">
-          توليد المخرجات الأربعة ←
-        </button>
+
       </div>
 
       <!-- Review Panel A: Merged Grades -->
@@ -935,10 +999,29 @@
         </div>
         <div id="evidenceGalleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
+      <!-- Step 3 Bottom Navigation Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <button type="button" data-nav-step="2" class="text-xs sm:text-sm bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-4 py-2.5 rounded-xl font-bold transition">
+          → السابق: البيانات الأساسية (الخطوة ٢)
+        </button>
+        <button id="btnStep3Next" type="button" class="text-xs sm:text-sm bg-[#0D4A3E] hover:bg-[#0A3A30] text-white px-6 py-2.5 rounded-xl font-extrabold shadow-sm transition">
+          التالي: معاينة وتصدير التقارير النهائية (الخطوة ٤) ←
+        </button>
+      </div>
     </section>
 
     <!-- ==================== STEP 4: 4 FINAL DELIVERABLES (PDF + WORD) ==================== -->
     <section id="step-4" class="hidden space-y-5">
+      <!-- Step 4 Clear Header -->
+      <div class="app-card p-4 sm:p-5 border-r-4 border-r-[#0D4A3E] flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#0D4A3E] bg-[#E3F2EE] px-2.5 py-0.5 rounded-full mb-1">الخطوة ٤ من ٤ — المرحلة الأخيرة</div>
+          <h2 class="text-base sm:text-lg font-extrabold text-[#0D4A3E]">معاينة وتصدير التقارير النهائية الأربعة</h2>
+          <p class="text-xs text-slate-600 mt-0.5">اضغط «معاينة» لمشاهدة أي تقرير أسفل البطاقات، أو صدّره مباشرةً بصيغة <strong>PDF</strong> للطباعة أو <strong>Word</strong> للتعديل.</p>
+        </div>
+
+      </div>
+
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- File 1 -->
         <div data-out="course" class="report-card active bg-white rounded-2xl p-4 border-2 border-slate-200 shadow-sm flex flex-col justify-between transition">
@@ -1013,6 +1096,16 @@
       </div>
 
       <div id="previewStage" class="py-2"></div>
+    
+      <!-- Step 4 Bottom Navigation Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <button type="button" data-nav-step="3" class="text-xs sm:text-sm bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-4 py-2.5 rounded-xl font-bold transition">
+          → السابق: التحليل والمراجعة (الخطوة ٣)
+        </button>
+        <button type="button" data-nav-step="1" class="text-xs sm:text-sm bg-[#FAF8F4] hover:bg-[#EFECE4] text-[#0D4A3E] border border-[#D8CEBC] px-5 py-2.5 rounded-xl font-extrabold transition">
+          العودة للخطوة ١ (رفع ملفات جديدة)
+        </button>
+      </div>
     </section>
   </main>
 
@@ -1463,6 +1556,8 @@
         .replace(/اإلسالم/g, "الإسلام")
         .replace(/اإلسالمي/g, "الإسلامي")
         .replace(/اإل/g, "الإ")
+        .replace(/األ/g, "الأ")
+        .replace(/اال/g, "ال")
         .replace(/بامل/g, "بالم")
         .replace(/وامل/g, "والم")
         .replace(/لل?امل/g, "للم")
@@ -1485,12 +1580,14 @@
     }
 
     function normalizePloCode(raw, cloId) {
-      const s = normalizeDigitsToAscii(String(raw || "")).replace(/\s+/g, "");
-      let m = s.match(/([عمق])(\d+)/);
+      const s = normalizeDigitsToAscii(String(raw || "")).trim();
+      let m = s.match(/([عمق])\s*([1-9])(?![0-9])/);
       if (m) return m[1] + m[2];
-      m = s.match(/(\d+)([عمق])/);
+      m = s.match(/(?:^|\s)([1-9])\s*([عمق])(?=$|\s)/);
       if (m) return m[2] + m[1];
-      m = s.match(/([KSV])(\d+)/i);
+      m = s.match(/([عمق])\s*(\d)/);
+      if (m) return m[1] + m[2];
+      m = s.match(/([KSV])\s*(\d)/i);
       if (m) return m[1].toUpperCase() + m[2];
       return cloId.startsWith("1") ? "ع1" : cloId.startsWith("2") ? "م1" : "ق1";
     }
@@ -1599,7 +1696,7 @@
         const hdrEval = items.find(it => /التقييم/.test(it.s) && it.x <= pageW * 0.35);
         if (hdrId) xIdMin = Math.max(pageW * 0.76, hdrId.x - 16);
         if (hdrPlo) xCloMin = Math.max(pageW * 0.50, hdrPlo.x + 28);
-        if (hdrPlo && hdrStrat) xPloMin = Math.min(xCloMin - 15, (hdrPlo.x + hdrStrat.x) / 2 + 12);
+        if (hdrPlo && hdrStrat) xPloMin = Math.max(pageW * 0.475, Math.min(xCloMin - 15, (hdrPlo.x + hdrStrat.x) / 2 + 18));
         if (hdrStrat && hdrEval) xStratMin = Math.min(xPloMin - 20, (hdrStrat.x + hdrEval.x) / 2 + 10);
 
         const joinCol = (colItems) => {
@@ -1754,67 +1851,92 @@
         .replace(/\r/g, "\n");
       const rawLines = cleaned.split(/\n+/).map(l => l.replace(/\s+/g, " ").trim()).filter(Boolean);
 
-      const noiseRe = /(?:المملكة العربية|وزارة التعليم|الجامعة|كلية |قسم |اسم الطالب|الرقم الجامعي|رقم الشعبة|الشعبة\s*:|الزمن\s*:|الدرجة الكلية|الدرجة\s*:|بسم الله|انتهت الأسئلة|مع تمنياتي|تمنياتي بالتوفيق|الاختبار النهائي للفصل|اختبار أعمال السنة|الفصل الدراسي|العام الدراسي|المستوى\s*:|نموذج الإجابة|صفحة\s*\d|التوقيع|أستاذ المقرر)/;
+      const noiseRe = /(?:المملكة العربية|وزارة التعليم|الجامعة|كلية |قسم |اسم الطالب|الرقم الجامعي|رقم الشعبة|الشعبة\s*:|الزمن\s*:|الدرجة الكلية|الدرجة\s*:|بسم الله|انتهت الأسئلة|مع تمنياتي|تمنياتي بالتوفيق|الاختبار النهائي|اختبار أعمال السنة|الفصل الدراسي|تفصل الأول|افص درسي|العام الدراسي|المستوى\s*:|نموذج الإجابة|صفحة\s*\d|التوقيع|أستاذ المقرر)/;
       const optionOnlyRe = /^(?:[أابجدهـ]|[\(\[]?[أابجدهـ1-4][\)\]\-\.])\s+[^؟?]{1,42}$/;
-      const qStartRe = /^(?:(?:س\s*\d+|السؤال\s*(?:الأول|الثاني|الثالث|الرابع|الخامس|السادس|\d+)|\d+\s*[-–.)/]|[•▪●\-–])\s*|(?:اذكر|بيّن|بين|اشرح|وضّح|وضح|قارن|عدّد|عدد|عرّف|عرف|علّل|علل|ناقش|حلّل|حلل|ميّز|ميز|فنّد|فند|استنتج|ما المقصود|ما الفرق|ما أبرز|ما أهم|بم تفسر|كيف |لماذا |هل |متى |أين |اذكري|بيني|اشرحي|اختر الإجابة|ضع علامة|أجب عن|تحدث عن|تكلّم عن|تكلم عن|برهن|دلل|دلّل|استدل|اذكر الدليل))/;
+      const qStartRe = /^(?:(?:س\s*\d+|السؤال\s*(?:الأول|الثاني|الثالث|الرابع|الخامس|السادس|\d+)|\d+\s*[-–.)/]|[•▪●\-–])\s*|(?:اذكر|بيّن|بين|اشرح|وضّح|وضح|قارن|عدّد|عدد|عرّف|عرف|علّل|علل|ناقش|حلّل|حلل|ميّز|ميز|فنّد|فند|استنتج|ما المقصود|المقصود|ما الفرق|ما أبرز|ما أهم|بم تفسر|كيف |لماذا |هل |متى |أين |اذكري|بيني|اشرحي|اختر الإجابة|ضع علامة|أجب عن|تحدث عن|تكلّم عن|تكلم عن|برهن|دلل|دلّل|استدل|اذكر الدليل|اشتملت|تُعد|تعد|يُقصد|يقصد|من أبرز|من أهم|أي العبارات|الإيمان بأن|الصفات التي))/;
+
+      const sanitizeQuestionLine = (raw) => {
+        let s = String(raw || "")
+          .replace(/[|¦]/g, " ")
+          // Strip leading OCR bullets/symbols/numbers/latin noise before first Arabic word
+          .replace(/^(?:س\s*\d+\s*[:\-–.)/]*|السؤال\s*(?:الأول|الثاني|الثالث|الرابع|الخامس|السادس|\d+)\s*[:\-–.)/]*)/, "")
+          .replace(/^[\s•▪●\-–—+*/\\=<>~^_()\dA-Za-z.,:;!?'"«»]+(?=[\u0600-\u06FF])/, "")
+          // Remove isolated Latin OCR artifacts inside Arabic sentences (e.g. Joly, HEATHER, ole Vir vd)
+          .replace(/(?:^|\s)[A-Za-z][A-Za-z0-9_+/\-]{0,16}(?=\s|$)/g, " ")
+          // Remove trailing OCR artifacts like "- قد: 1" or stray digits
+          .replace(/\s*[-–]\s*قد\s*:\s*\d+\s*$/, "")
+          .replace(/\s*\(\s*\d+\s*(?:درج[ةات]+|نقاط?)\s*\)\s*/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+        return s;
+      };
+
+      const isHighQualityArabicQuestion = (rawOrig, cleanQ) => {
+        if (!cleanQ || cleanQ.length < 18) return false;
+        if (/[|¦]/.test(rawOrig)) return false;
+        if (/\d{4,}/.test(cleanQ)) return false; // reject OCR digit garbage like 25359
+        if (noiseRe.test(cleanQ)) return false;
+        const latinCount = (rawOrig.match(/[A-Za-z]/g) || []).length;
+        const arabicCount = (cleanQ.match(/[\u0600-\u06FF]/g) || []).length;
+        const nonSpace = cleanQ.replace(/\s+/g, "").length || 1;
+        if (arabicCount / nonSpace < 0.72) return false;
+        if (latinCount >= 4 && arabicCount < 40) return false;
+        const realArabicWords = cleanQ.split(/\s+/).filter(w => (w.match(/[\u0600-\u06FF]/g) || []).length >= 3);
+        if (realArabicWords.length < 4) return false;
+        return true;
+      };
 
       const candidates = [];
       const seenNorm = new Set();
 
       for (let i = 0; i < rawLines.length; i++) {
-        let line = rawLines[i];
-        if (line.length < 12) continue;
-        if (noiseRe.test(line)) continue;
-        if (optionOnlyRe.test(line) && !/[؟?]/.test(line)) continue;
+        let origLine = rawLines[i];
+        if (origLine.length < 16 || /[|¦]/.test(origLine) || noiseRe.test(origLine)) continue;
+        if (optionOnlyRe.test(origLine) && !/[؟?]/.test(origLine)) continue;
 
-        const isExplicitQ = qStartRe.test(line) || /[؟?]\s*$/.test(line);
+        let cleanQ = sanitizeQuestionLine(origLine);
+        const isExplicitQ = qStartRe.test(origLine) || qStartRe.test(cleanQ) || /[؟?:]\s*$/.test(cleanQ);
         if (!isExplicitQ) continue;
 
         // Merge short continuation line if current line didn't end with punctuation
-        if (i + 1 < rawLines.length && !/[.؟?!:]$/.test(line)) {
-          const nextL = rawLines[i + 1];
-          if (nextL.length >= 6 && nextL.length <= 120 && !noiseRe.test(nextL) && !qStartRe.test(nextL) && !optionOnlyRe.test(nextL)) {
-            line = (line + " " + nextL).replace(/\s+/g, " ").trim();
+        if (i + 1 < rawLines.length && !/[.؟?!:]$/.test(cleanQ)) {
+          const nextOrig = rawLines[i + 1];
+          const nextClean = sanitizeQuestionLine(nextOrig);
+          if (nextClean.length >= 8 && nextClean.length <= 120 && !/[|¦]/.test(nextOrig) && !noiseRe.test(nextClean) && !qStartRe.test(nextOrig) && !optionOnlyRe.test(nextOrig)) {
+            cleanQ = (cleanQ + " " + nextClean).replace(/\s+/g, " ").trim();
+            origLine = origLine + " " + nextOrig;
             i++;
           }
         }
 
-        // Clean leading numbering/bullets
-        let qText = line
-          .replace(/^(?:س\s*\d+\s*[:\-–.)/]*|السؤال\s*(?:الأول|الثاني|الثالث|الرابع|الخامس|السادس|\d+)\s*[:\-–.)/]*|\d+\s*[-–.)/]+\s*|[•▪●\-–]+\s*)/, "")
-          .replace(/\s*\(\s*\d+\s*(?:درج[ةات]+|نقاط?)\s*\)\s*/g, " ")
-          .replace(/\s+/g, " ")
-          .trim();
+        if (!isHighQualityArabicQuestion(origLine, cleanQ)) continue;
+        if (cleanQ.length > 175) cleanQ = cleanQ.slice(0, 172).trim() + "…";
 
-        if (qText.length < 12) continue;
-        if (qText.length > 175) qText = qText.slice(0, 172).trim() + "…";
-
-        const normKey = normalizeArabicForMatch(qText).slice(0, 60);
+        const normKey = normalizeArabicForMatch(cleanQ).slice(0, 60);
         if (!normKey || seenNorm.has(normKey)) continue;
         seenNorm.add(normKey);
         candidates.push({
-          text: qText,
+          text: cleanQ,
           sourceFile,
           category,
-          keywords: extractArabicKeywords(qText)
+          keywords: extractArabicKeywords(cleanQ)
         });
       }
 
-      // Fallback if strict pattern found < 2 questions (e.g., OCR or unnumbered exam): take clean medium-length Arabic sentences
+      // Clean fallback if strict pattern found < 2 questions (still enforces strict quality filter!)
       if (candidates.length < 2) {
-        for (const line of rawLines) {
-          if (line.length < 18 || line.length > 180) continue;
-          if (noiseRe.test(line) || optionOnlyRe.test(line)) continue;
-          if (!/[\u0600-\u06FF]{4,}/.test(line)) continue;
-          const qText = line.replace(/^[•▪●\-–\d\s.)/]+/, "").trim();
-          const normKey = normalizeArabicForMatch(qText).slice(0, 60);
-          if (!normKey || seenNorm.has(normKey) || qText.length < 14) continue;
+        for (const origLine of rawLines) {
+          if (origLine.length < 22 || origLine.length > 190 || /[|¦]/.test(origLine) || noiseRe.test(origLine) || optionOnlyRe.test(origLine)) continue;
+          let cleanQ = sanitizeQuestionLine(origLine);
+          if (!isHighQualityArabicQuestion(origLine, cleanQ)) continue;
+          const normKey = normalizeArabicForMatch(cleanQ).slice(0, 60);
+          if (!normKey || seenNorm.has(normKey)) continue;
           seenNorm.add(normKey);
           candidates.push({
-            text: qText,
+            text: cleanQ,
             sourceFile,
             category,
-            keywords: extractArabicKeywords(qText)
+            keywords: extractArabicKeywords(cleanQ)
           });
           if (candidates.length >= 25) break;
         }
@@ -2011,7 +2133,7 @@
       if (full.replace(/\s+/g, "").length < 30 && window.Tesseract) {
         const pages = await renderPdfPagesAsImages(file, 2);
         for (const pg of pages) {
-          const res = await window.Tesseract.recognize(pg.imgData, "ara+eng");
+          const res = await window.Tesseract.recognize(pg.imgData, "ara");
           if (res && res.data && res.data.text) full += res.data.text.normalize("NFKC") + "\n";
         }
       }
@@ -3142,6 +3264,7 @@
     const btnBackUpload = document.getElementById("btnStep2BackToUpload");
     if (btnBackUpload) btnBackUpload.addEventListener("click", () => goStep(1));
     document.getElementById("btnStep1Next").addEventListener("click", () => goStep(3));
+    document.querySelectorAll("[data-nav-step]").forEach(btn => btn.addEventListener("click", () => goStep(Number(btn.getAttribute("data-nav-step")))));
     document.getElementById("btnStep3Next").addEventListener("click", () => goStep(4));
     document.getElementById("btnGoUploadMoreEv").addEventListener("click", () => goStep(2));
 
