@@ -1409,11 +1409,10 @@
         const texts = paras[i].getElementsByTagName("w:t");
         let line = "";
         for (let j = 0; j < texts.length; j++) line += texts[j].textContent || "";
-        if (line.trim()) lines.push(line.trim());
+        if (line.trim()) lines.push(line.trim().normalize("NFKC"));
       }
       return lines.join("\n");
     }
-
 
     function isImageFile(file) {
       const low = (file.name || "").toLowerCase();
@@ -1425,7 +1424,7 @@
       showToast("جارٍ قراءة النص والأرقام من الصورة محليًا داخل جهازك...");
       try {
         const res = await window.Tesseract.recognize(file, "ara+eng");
-        return (res && res.data && res.data.text) ? res.data.text : "";
+        return (res && res.data && res.data.text) ? res.data.text.normalize("NFKC") : "";
       } catch (err) {
         return "";
       }
@@ -1442,116 +1441,192 @@
           const wb = window.XLSX.read(buf, { type: "array" });
           let out = "";
           wb.SheetNames.forEach(sn => { out += window.XLSX.utils.sheet_to_csv(wb.Sheets[sn]) + "\n"; });
-          return out;
+          return out.normalize("NFKC");
         }
-        return await file.text();
+        return (await file.text()).normalize("NFKC");
       } catch (err) {
         return "";
       }
     }
 
     function normalizeDigitsToAscii(str) {
-      return String(str || "").replace(/[٠-٩]/g, ch => String(ch.charCodeAt(0) - 0x0660));
+      return String(str || "")
+        .normalize("NFKC")
+        .replace(/[٠-٩]/g, ch => String(ch.charCodeAt(0) - 0x0660))
+        .replace(/[۰-۹]/g, ch => String(ch.charCodeAt(0) - 0x06F0));
+    }
+
+    function reverseArabicWords(str) {
+      return String(str || "").trim().split(/\s+/).filter(Boolean).reverse().join(" ");
     }
 
     function cleanExtractedVal(v) {
       if (!v) return "";
-      let s = String(v).replace(/اكتب هنا/g, "").replace(/[_ـ]{3,}/g, "").replace(/\s+/g, " ").trim();
+      let s = String(v)
+        .normalize("NFKC")
+        .replace(/ـ+/g, "")
+        .replace(/اكتب هنا/g, "")
+        .replace(/[_]{3,}/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
       s = s.replace(/^[:：\-–—]+/, "").replace(/[:：\-–—]+$/, "").trim();
       if (s.length < 2 || s === "—" || s === "-") return "";
       return s;
     }
 
+    function extractClosFromSpecText(rawText) {
+      const text = normalizeDigitsToAscii(rawText).replace(/ـ+/g, "");
+      const domainMap = { "1": "المعرفة والفهم", "2": "المهارات", "3": "القيم والاستقلالية والمسؤولية" };
+      // Match CLO rows like: 1.1 أن يبين ... ع3
+      const rx = /(?:^|\n)\s*([123]\.[1-9])\s+([^\n]{10,240})/g;
+      const found = [];
+      const seen = new Set();
+      let m;
+      while ((m = rx.exec(text)) !== null) {
+        const id = m[1];
+        if (seen.has(id)) continue;
+        let body = m[2].replace(/\s+/g, " ").trim();
+        // Cut off teaching strategies / evaluation methods if on the same line
+        const ploMatch = body.match(/\b([عمق]\s*\d+)\b/);
+        let ploCode = ploMatch ? ploMatch[1].replace(/\s+/g, "") : (id.startsWith("1") ? "ع1" : id.startsWith("2") ? "م1" : "ق1");
+        if (ploMatch) {
+          body = body.slice(0, ploMatch.index).trim();
+        }
+        body = body.replace(/^\d+\-\s*/, "").trim();
+        if (body.length < 8) continue;
+        seen.add(id);
+        found.push({
+          id,
+          domain: domainMap[id[0]] || "المعرفة والفهم",
+          code: ploCode,
+          text: body,
+          target: id.startsWith("3") ? 80 : 75,
+          actual: 90,
+          comment: "تحقق المستهدف بوضوح وفق نتائج التقييم.",
+          tool: id.startsWith("3") ? "الملاحظة، استبانات" : "الاختبارات بأنواعها، الأنشطة",
+          sample: "• نموذج سؤال مرتبط بناتج التعلم."
+        });
+      }
+      if (found.length >= 2) {
+        state.data.clos = found;
+        return found.length;
+      }
+      return 0;
+    }
+
     function extractCourseMetadataFromText(rawText, fileName = "") {
       const m = state.data.meta;
-      const text = String(rawText || "");
-      const norm = normalizeDigitsToAscii(text);
+      const text = normalizeDigitsToAscii(rawText).replace(/ـ+/g, "");
       const normFile = normalizeDigitsToAscii(fileName);
       const extractedFields = [];
 
+      const setIfFound = (key, label, val) => {
+        val = cleanExtractedVal(val);
+        if (!val) return;
+        const cur = (m[key] || "").trim();
+        if (!cur || cur === "المؤسسة التعليمية" || cur === "الفصل الأول" || cur === "—") {
+          m[key] = val;
+          extractedFields.push(label);
+        }
+      };
+
+      const stopRe = /(?:رمز المقرر|رقم المقرر|القسم العلمي|البرنامج الأكاديمي|البرنامج|الكلية|المؤسسة|العام الدراسي|الفصل الدراسي|أستاذ المقرر|منسق المقرر|عدد الشعب|مكان تقديم|تاريخ إعداد|نسخة التوصيف|القسم رئيس|رئيس القسم)/;
+
       function grab(patterns, maxLen = 70) {
         for (const rx of patterns) {
-          const match = text.match(rx) || norm.match(rx);
+          const match = text.match(rx);
           if (match && match[1]) {
             let val = cleanExtractedVal(match[1]);
-            // Stop at common next-field labels on the same line
-            val = val.split(/(?:رمز المقرر|رقم المقرر|القسم العلمي|البرنامج الأكاديمي|الكلية|المؤسسة|العام الدراسي|الفصل الدراسي|أستاذ المقرر|منسق المقرر|عدد الشعب|مكان تقديم|تاريخ إعداد)/)[0].trim();
+            val = val.split(stopRe)[0].trim();
             if (val && val.length <= maxLen) return val;
           }
         }
         return "";
       }
 
-      const setIfFound = (key, label, val) => {
-        if (!val) return;
-        const cur = (m[key] || "").trim();
-        if (!cur || cur === "المؤسسة التعليمية" || cur === "الفصل الأول") {
-          m[key] = val;
-          extractedFields.push(label);
-        }
-      };
-
+      // 1. Standard & Word-PDF leading-colon patterns
       setIfFound("courseName", "اسم المقرر", grab([
-        /اسم المقرر\s*[:：]\s*([^\n\r|]+)/,
-        /المقرر الدراسي\s*[:：]\s*([^\n\r|]+)/,
-        /عنوان المقرر\s*[:：]\s*([^\n\r|]+)/
+        /[:：]?\s*اسم المقرر\s*[:：]?\s*([^\n\r|]+)/,
+        /[:：]?\s*المقرر الدراسي\s*[:：]?\s*([^\n\r|]+)/,
+        /[:：]?\s*عنوان المقرر\s*[:：]?\s*([^\n\r|]+)/
       ], 60));
 
       setIfFound("courseCode", "رمز المقرر", grab([
-        /رمز المقرر\s*[:：]\s*([^\n\r|]+)/,
-        /رقم المقرر\s*[:：]\s*([^\n\r|]+)/,
-        /الرمز والرقم\s*[:：]\s*([^\n\r|]+)/
-      ], 35));
+        /[:：]?\s*رمز المقرر\s*[:：]?\s*([^\n\r|]+)/,
+        /[:：]?\s*رقم المقرر\s*[:：]?\s*([^\n\r|]+)/,
+        /[:：]?\s*الرمز والرقم\s*[:：]?\s*([^\n\r|]+)/
+      ], 40));
 
       setIfFound("dept", "القسم العلمي", grab([
-        /القسم العلمي\s*[:：]\s*([^\n\r|]+)/,
-        /القسم\s*[:：]\s*([^\n\r|]+)/
+        /[:：]?\s*القسم العلمي\s*[:：]?\s*([^\n\r|]+)/,
+        /[:：]?\s*القسم\s*[:：]\s*([^\n\r|]+)/
       ], 60));
 
       setIfFound("program", "البرنامج الأكاديمي", grab([
-        /البرنامج الأكاديمي\s*[:：]\s*([^\n\r|]+)/,
-        /البرنامج\s*[:：]\s*([^\n\r|]+)/
+        /[:：]?\s*البرنامج الأكاديمي\s*[:：]?\s*([^\n\r|]+)/,
+        /[:：]?\s*البرنامج\s*[:：]?\s*([^\n\r|]+)/
       ], 65));
 
       setIfFound("college", "الكلية", grab([
-        /الكلية\s*[:：]\s*([^\n\r|]+)/
+        /[:：]?\s*الكلية\s*[:：]?\s*([^\n\r|]+)/
       ], 65));
 
       setIfFound("institution", "المؤسسة", grab([
-        /المؤسسة\s*[:：]\s*([^\n\r|]+)/,
+        /[:：]?\s*المؤسسة\s*[:：]?\s*([^\n\r|]+)/,
         /(الجامعة\s+[^\n\r،,|]{4,45})/
       ], 70));
 
       setIfFound("year", "العام الدراسي", grab([
-        /العام الدراسي\s*[:：]\s*([^\n\r|]+)/,
-        /العام الجامعي\s*[:：]\s*([^\n\r|]+)/,
+        /[:：]?\s*العام الدراسي\s*[:：]?\s*([^\n\r|]+)/,
+        /[:：]?\s*العام الجامعي\s*[:：]?\s*([^\n\r|]+)/,
+        /(14[345]\d)\s*\/\d{1,2}\/\d{1,2}/,
         /(14[345]\d\s*هـ?)/
       ], 25));
+      if (m.year && /^14\d\d$/.test(m.year.trim())) m.year = m.year.trim() + "هـ";
 
       setIfFound("term", "الفصل الدراسي", grab([
-        /الفصل الدراسي\s*[:：]\s*([^\n\r|]+)/,
+        /[:：]?\s*الفصل الدراسي\s*[:：]?\s*([^\n\r|]+)/,
         /(الفصل\s+(?:الأول|الثاني|الثالث|الصيفي))/
       ], 30));
 
       setIfFound("instructor", "أستاذ المقرر", grab([
-        /أستاذ المقرر\s*[:：]\s*([^\n\r|]+)/,
-        /عضو هيئة التدريس\s*[:：]\s*([^\n\r|]+)/,
-        /مدرس المقرر\s*[:：]\s*([^\n\r|]+)/
+        /[:：]?\s*أستاذ المقرر\s*[:：]?\s*([^\n\r|]+)/,
+        /[:：]?\s*عضو هيئة التدريس\s*[:：]?\s*([^\n\r|]+)/,
+        /[:：]?\s*مدرس المقرر\s*[:：]?\s*([^\n\r|]+)/
       ], 60));
 
       setIfFound("coordinator", "منسق المقرر", grab([
-        /منسق المقرر\s*[:：]\s*([^\n\r|]+)/
+        /[:：]?\s*منسق المقرر\s*[:：]?\s*([^\n\r|]+)/
       ], 60));
 
-      // Auto-detect section numbers from BOTH file text and file name
+      // 2. Edugate / Banner Arabic visual-reversed PDF patterns
+      const eduCourse = text.match(/المقرر\s+اسم\s*([^\n\r]+)/);
+      if (eduCourse && eduCourse[1]) {
+        const rawC = eduCourse[1].replace(/الرئيسي|المقر/g, "").trim();
+        setIfFound("courseName", "اسم المقرر", reverseArabicWords(rawC));
+      }
+      const eduCode = text.match(/المقرر\s+رمز\s*([0-9]+\s*[\u0600-\u06FF]+|[\u0600-\u06FF]+\s*[0-9]+)/);
+      if (eduCode && eduCode[1]) {
+        const parts = eduCode[1].replace(/الشعبة.*$/, "").trim();
+        const swapped = parts.match(/^(\d+)\s*([\u0600-\u06FF]+)$/);
+        setIfFound("courseCode", "رمز المقرر", swapped ? `${swapped[2]} ${swapped[1]}` : parts);
+      }
+      const eduInst = text.match(/المقرر\s+أستاذ\s+اسم\s*([^:\n\r]+)/);
+      if (eduInst && eduInst[1]) {
+        const rawI = eduInst[1].replace(/القسم\s+رئيس.*$/, "").trim();
+        setIfFound("instructor", "أستاذ المقرر", reverseArabicWords(rawI));
+      }
+      if (/الاسلامية\s+الجامعة|الإسلامية\s+الجامعة/.test(text)) {
+        setIfFound("institution", "المؤسسة", "الجامعة الإسلامية بالمدينة المنورة");
+      }
+
+      // 3. Auto-detect section numbers from BOTH file text and file name
       const secCandidates = new Set(m.sectionsList || []);
-      const secSources = [norm, normFile];
-      secSources.forEach(src => {
+      [text, normFile].forEach(src => {
         const rx = /(?:الشعبة|شعبة|قاعة|section|sec)\s*[:：\-_#]?\s*\(?(\d{2,5})\)?/gi;
         let sm;
         while ((sm = rx.exec(src)) !== null) {
           const num = sm[1];
-          // Avoid capturing Hijri/Gregorian years like 1448 or 2026
           if (!/^14[345]\d$/.test(num) && !/^20[23]\d$/.test(num)) {
             secCandidates.add(num);
           }
@@ -1562,6 +1637,10 @@
       if (m.sectionsList.length > prevLen) {
         extractedFields.push(`الشعب (${m.sectionsList.length})`);
       }
+
+      // 4. Auto-extract CLOs if this looks like a Course Specification
+      const cloCount = extractClosFromSpecText(rawText);
+      if (cloCount > 0) extractedFields.push(`${cloCount} نواتج تعلم`);
 
       return extractedFields;
     }
@@ -1581,13 +1660,35 @@
       if (!window.pdfjsLib) return "";
       const buf = await file.arrayBuffer();
       const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
-      let fullText = "";
-      for (let i = 1; i <= Math.min(pdf.numPages, 20); i++) {
-        const page = await pdf.getPage(i);
-        const content = await page.getTextContent();
-        fullText += content.items.map(it => it.str).join(" ") + "\n";
+      let full = "";
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const tc = await page.getTextContent();
+        // Group items by Y coordinate so line structure is preserved accurately!
+        const rowsMap = new Map();
+        for (const it of tc.items) {
+          const str = (it.str || "").normalize("NFKC");
+          if (!str) continue;
+          const yKey = Math.round((it.transform ? it.transform[5] : 0) / 4);
+          const xVal = it.transform ? it.transform[4] : 0;
+          if (!rowsMap.has(yKey)) rowsMap.set(yKey, []);
+          rowsMap.get(yKey).push({ x: xVal, s: str });
+        }
+        const sortedYs = Array.from(rowsMap.keys()).sort((a, b) => b - a);
+        for (const y of sortedYs) {
+          const lineItems = rowsMap.get(y).sort((a, b) => a.x - b.x);
+          full += lineItems.map(i => i.s).join(" ").replace(/\s+/g, " ").trim() + "\n";
+        }
       }
-      return fullText;
+      // If PDF is scanned image with almost no embedded text, fallback to local OCR on first 2 pages
+      if (full.replace(/\s+/g, "").length < 30 && window.Tesseract) {
+        const pages = await renderPdfPagesAsImages(file, 2);
+        for (const pg of pages) {
+          const res = await window.Tesseract.recognize(pg.imgData, "ara+eng");
+          if (res && res.data && res.data.text) full += res.data.text.normalize("NFKC") + "\n";
+        }
+      }
+      return full;
     }
 
     async function renderPdfPagesAsImages(file, maxPages = 4) {
@@ -1595,76 +1696,121 @@
       const buf = await file.arrayBuffer();
       const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
       const pages = [];
-      for (let i = 1; i <= Math.min(pdf.numPages, maxPages); i++) {
-        const page = await pdf.getPage(i);
-        const viewport = page.getViewport({ scale: 1.35 });
+      const limit = Math.min(pdf.numPages, maxPages);
+      for (let p = 1; p <= limit; p++) {
+        const page = await pdf.getPage(p);
+        const vp = page.getViewport({ scale: 1.4 });
         const canvas = document.createElement("canvas");
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
-        const ctx = canvas.getContext("2d");
-        await page.render({ canvasContext: ctx, viewport }).promise;
-        pages.push({ pageNum: i, imgData: canvas.toDataURL("image/jpeg", 0.82) });
+        canvas.width = vp.width;
+        canvas.height = vp.height;
+        await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
+        pages.push({ pageNum: p, imgData: canvas.toDataURL("image/jpeg", 0.82) });
       }
       return pages;
     }
 
-    function parseGradesFromTokens(text) {
-      const counts = { "A+": 0, "A": 0, "B+": 0, "B": 0, "C+": 0, "C": 0, "D+": 0, "D": 0, "F": 0, "W": 0, "DN": 0 };
-      const tokens = text.split(/[\s,،;\t\r\n|]+/).filter(Boolean);
-      const map = { "أ+": "A+", "أ": "A", "ب+": "B+", "ب": "B", "ج+": "C+", "ج": "C", "د+": "D+", "د": "D", "هـ": "F", "ه": "F", "ع": "W", "ح": "DN", "A+": "A+", "A": "A", "B+": "B+", "B": "B", "C+": "C+", "C": "C", "D+": "D+", "D": "D", "F": "F", "W": "W", "DN": "DN" };
-      let matched = 0, scoreSum = 0, scoreCnt = 0;
-      tokens.forEach(tok => {
-        if (map[tok]) {
-          counts[map[tok]]++;
-          matched++;
-        } else {
-          const clean = tok.replace(/[٠-٩]/g, d => String(INDIAN_DIGITS.indexOf(d)));
-          if (/^\d{2,3}(\.\d+)?$/.test(clean)) {
-            const num = parseFloat(clean);
-            if (num >= 0 && num <= 100) {
-              scoreSum += num; scoreCnt++; matched++;
-              if (num >= 95) counts["A+"]++;
-              else if (num >= 90) counts["A"]++;
-              else if (num >= 85) counts["B+"]++;
-              else if (num >= 80) counts["B"]++;
-              else if (num >= 75) counts["C+"]++;
-              else if (num >= 70) counts["C"]++;
-              else if (num >= 65) counts["D+"]++;
-              else if (num >= 60) counts["D"]++;
-              else counts["F"]++;
+    function parseGradesFromTokens(rawText) {
+      const text = normalizeDigitsToAscii(rawText);
+      const counts = { "A+": 0, "A": 0, "B+": 0, "B": 0, "C+": 0, "C": 0, "D+": 0, "D": 0, "F": 0, "DN": 0, "W": 0 };
+      const scores = [];
+      const gmap = {
+        "+أ": "A+", "أ+": "A+", "+ا": "A+", "ا+": "A+", "A+": "A+",
+        "أ": "A", "ا": "A", "A": "A",
+        "+ب": "B+", "ب+": "B+", "B+": "B+",
+        "ب": "B", "B": "B",
+        "+ج": "C+", "ج+": "C+", "C+": "C+",
+        "ج": "C", "C": "C",
+        "+د": "D+", "د+": "D+", "D+": "D+",
+        "د": "D", "D": "D",
+        "هـ": "F", "ه": "F", "F": "F",
+        "ح": "DN", "DN": "DN", "محروم": "DN",
+        "ع": "W", "م": "W", "W": "W", "منسحب": "W"
+      };
+
+      // Pass 1: High-accuracy Edugate / Banner student-row parser (handles concatenated digits & visual "+أ")
+      let eduMatched = 0;
+      const lines = text.split(/\r?\n/);
+      for (const rawLine of lines) {
+        const s = rawLine.trim();
+        if (!s) continue;
+        // Student row starts with serial + 8-10 digit university ID (or contains a 9-10 digit university ID)
+        if (/^\d{1,3}\s*\d{8,10}/.test(s) || /\b\d{9,10}\b/.test(s)) {
+          const mDash = s.match(/-{3,}\s*([حعهم]|هـ|DN|W)\s*$/i);
+          if (mDash) {
+            const key = gmap[mDash[1].toUpperCase()] || gmap[mDash[1]];
+            if (key) { counts[key]++; eduMatched++; }
+            continue;
+          }
+          const mGr = s.match(/(\d{2,3})\s*(\+[أابجد]|[أابجد]\+|[أابجد]|هـ|A\+|A|B\+|B|C\+|C|D\+|D|F)\s*$/i);
+          if (mGr) {
+            const rawTok = mGr[2];
+            const key = gmap[rawTok] || gmap[rawTok.toUpperCase()];
+            if (key) {
+              counts[key]++;
+              eduMatched++;
+              const numStr = mGr[1];
+              const v = (numStr.length === 3 && Number(numStr) === 100) ? 100 : Number(numStr.slice(-2));
+              if (v >= 0 && v <= 100) scores.push(v);
             }
           }
         }
+      }
+
+      if (eduMatched > 0) {
+        const avg = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : "";
+        return { counts, matched: eduMatched, avg };
+      }
+
+      // Pass 2: General fallback parser for Excel / CSV / pasted text
+      const tokenRules = [
+        { key: "A+", rx: /(?:^|[\s,;|])(?:A\+|\+أ|أ\+)(?=$|[\s,;|])/gi },
+        { key: "B+", rx: /(?:^|[\s,;|])(?:B\+|\+ب|ب\+)(?=$|[\s,;|])/gi },
+        { key: "C+", rx: /(?:^|[\s,;|])(?:C\+|\+ج|ج\+)(?=$|[\s,;|])/gi },
+        { key: "D+", rx: /(?:^|[\s,;|])(?:D\+|\+د|د\+)(?=$|[\s,;|])/gi },
+        { key: "DN", rx: /(?:^|[\s,;|])(?:DN|محروم|ح)(?=$|[\s,;|])/gi },
+        { key: "W", rx: /(?:^|[\s,;|])(?:W|منسحب|ع)(?=$|[\s,;|])/gi },
+        { key: "A", rx: /(?:^|[\s,;|])(?:A|أ)(?=$|[\s,;|])/g },
+        { key: "B", rx: /(?:^|[\s,;|])(?:B|ب)(?=$|[\s,;|])/g },
+        { key: "C", rx: /(?:^|[\s,;|])(?:C|ج)(?=$|[\s,;|])/g },
+        { key: "D", rx: /(?:^|[\s,;|])(?:D|د)(?=$|[\s,;|])/g },
+        { key: "F", rx: /(?:^|[\s,;|])(?:F|هـ|راسب)(?=$|[\s,;|])/gi }
+      ];
+      let matched = 0;
+      tokenRules.forEach(tr => {
+        const m = text.match(tr.rx);
+        if (m) { counts[tr.key] += m.length; matched += m.length; }
       });
-      return { counts, matched, avg: scoreCnt > 0 ? (scoreSum / scoreCnt).toFixed(1) : null };
+      return { counts, matched, avg: "" };
     }
 
-    function parseSurveyRowsFromText(text) {
-      const lines = text.split(/\r?\n/).filter(l => l.trim());
+    function parseSurveyRowsFromText(rawText) {
+      const text = normalizeDigitsToAscii(rawText).replace(/(\d)[,،](\d)/g, "$1.$2");
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const rows = [];
       let detectedN = 0;
-      lines.forEach(line => {
-        const norm = line.replace(/[٠-٩]/g, d => String(INDIAN_DIGITS.indexOf(d)));
-        const nums = norm.match(/\d+(\.\d+)?/g);
-        if (nums && nums.length >= 5) {
-          const vals = nums.map(Number);
-          // Look for 5 numbers summing roughly to 100
-          for (let i = 0; i <= vals.length - 5; i++) {
-            const slice = vals.slice(i, i + 5);
+      for (const line of lines) {
+        const nums = (line.match(/\d+(?:\.\d+)?/g) || []).map(Number);
+        if (nums.length >= 5) {
+          // Try any contiguous window of 5 numbers summing near 100 (95..105)
+          for (let i = 0; i <= nums.length - 5; i++) {
+            const slice = nums.slice(i, i + 5);
             const sum = slice.reduce((a, b) => a + b, 0);
-            if (sum >= 96 && sum <= 104) {
+            if (sum >= 94 && sum <= 106) {
               rows.push(slice);
-              if (i > 0 && Number.isInteger(vals[i - 1]) && vals[i - 1] >= 5 && vals[i - 1] <= 500) detectedN = vals[i - 1];
-              else if (i + 5 < vals.length && Number.isInteger(vals[i + 5]) && vals[i + 5] >= 5 && vals[i + 5] <= 500) detectedN = vals[i + 5];
+              // Check if an integer respondent count (5..500) sits immediately before or after the 5 percentages
+              const after = nums[i + 5];
+              const before = nums[i - 1];
+              if (!detectedN && Number.isInteger(after) && after >= 5 && after <= 500) detectedN = after;
+              else if (!detectedN && Number.isInteger(before) && before >= 5 && before <= 500) detectedN = before;
               break;
             }
           }
         }
-      });
-      return { rows: rows.slice(0, 24), detectedN: detectedN || 35 };
+        if (rows.length === 24) break;
+      }
+      return { rows, detectedN: detectedN || 30 };
     }
 
-    // ==================== RENDER FUNCTIONS ====================
     function renderAll() {
       const d = state.data;
       document.getElementById("presetSelect").value = state.presetKey;
