@@ -609,8 +609,8 @@
           </div>
           <label class="flex flex-col items-center justify-center border-2 border-dashed border-purple-300 hover:border-purple-600 bg-purple-50/40 rounded-xl p-4 cursor-pointer transition">
             <span class="text-xs font-bold text-purple-900">رفع نماذج الاختبارات (PDF أو صور)</span>
-            <span class="text-[11px] text-slate-500 mt-1">PDF, PNG, JPG</span>
-            <input id="inputEvidenceFiles" type="file" multiple accept=".pdf,image/*" class="hidden" />
+            <span class="text-[11px] text-slate-500 mt-1">PDF, Word, PNG, JPG</span>
+            <input id="inputEvidenceFiles" type="file" multiple accept=".pdf,.docx,.doc,image/*" class="hidden" />
           </label>
           <div id="uploadedEvidenceList" class="mt-3 space-y-1.5 text-xs flex-1"></div>
         </div>
@@ -647,7 +647,7 @@
             </button>
             <button id="btnStep2BackToUpload" type="button" class="text-xs sm:text-sm bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-4 py-2 rounded-xl font-bold transition">→ السابق: رفع ملفات المادة</button>
           <button id="btnStep1Next" type="button" class="text-xs sm:text-sm bg-[#0D4A3E] hover:bg-[#0A3A30] text-white px-5 py-2 rounded-xl font-bold shadow-sm transition">
-              التالي: رفع المدخلات ←
+              التالي: مراجعة التحليل والإحصاءات ←
             </button>
           </div>
         </div>
@@ -1456,29 +1456,70 @@
         .replace(/[۰-۹]/g, ch => String(ch.charCodeAt(0) - 0x06F0));
     }
 
-    function reverseArabicWords(str) {
-      return String(str || "").trim().split(/\s+/).filter(Boolean).reverse().join(" ");
+    function fixArabicPdfLigatures(str) {
+      return String(str || "")
+        .normalize("NFKC")
+        .replace(/ـ+/g, "")
+        .replace(/اإلسالم/g, "الإسلام")
+        .replace(/اإلسالمي/g, "الإسلامي")
+        .replace(/اإل/g, "الإ")
+        .replace(/بامل/g, "بالم")
+        .replace(/وامل/g, "والم")
+        .replace(/لل?امل/g, "للم")
+        .replace(/(^|[\s:،(])امل([\u0621-\u064A])/g, "$1الم$2")
+        .replace(/سالم/g, "سلام")
+        .replace(/الال/g, "للا");
     }
 
     function cleanExtractedVal(v) {
       if (!v) return "";
-      let s = String(v)
-        .normalize("NFKC")
-        .replace(/ـ+/g, "")
+      let s = fixArabicPdfLigatures(v)
         .replace(/اكتب هنا/g, "")
-        .replace(/[_]{3,}/g, "")
+        .replace(/[._ـ]{3,}/g, "")
         .replace(/\s+/g, " ")
         .trim();
-      s = s.replace(/^[:：\-–—]+/, "").replace(/[:：\-–—]+$/, "").trim();
-      if (s.length < 2 || s === "—" || s === "-") return "";
+      s = s.replace(/^[:：\-–—.،]+/, "").replace(/[:：\-–—.،]+$/, "").trim();
+      // Reject empty, single-char, or pure punctuation/dots
+      if (s.length < 2 || /^[\s._\-–—:،/\\|]+$/.test(s)) return "";
       return s;
     }
 
+    function normalizePloCode(raw, cloId) {
+      const s = normalizeDigitsToAscii(String(raw || "")).replace(/\s+/g, "");
+      let m = s.match(/([عمق])(\d+)/);
+      if (m) return m[1] + m[2];
+      m = s.match(/(\d+)([عمق])/);
+      if (m) return m[2] + m[1];
+      m = s.match(/([KSV])(\d+)/i);
+      if (m) return m[1].toUpperCase() + m[2];
+      return cloId.startsWith("1") ? "ع1" : cloId.startsWith("2") ? "م1" : "ق1";
+    }
+
+    function cleanAssessmentTools(raw, cloId) {
+      const cleaned = fixArabicPdfLigatures(normalizeDigitsToAscii(String(raw || "")))
+        .replace(/\u0640+/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (!cleaned) return cloId.startsWith("3") ? "الملاحظة، استبانات" : "الاختبارات بأنواعها، الأنشطة";
+      const parts = cleaned
+        .split(/(?:^|\s)[1-9]\s*[-–.)]\s*|(?:^|\s)[-–]\s*[1-9]\s*|\n+/)
+        .map(t => t.replace(/^[\s.\-–،,:;]+|[\s.\-–،,:;]+$/g, "").trim())
+        .filter(t => t.length >= 2);
+      return parts.length ? parts.join("، ") : cleaned;
+    }
+
+    function cleanCloSentence(raw) {
+      return fixArabicPdfLigatures(normalizeDigitsToAscii(String(raw || "")))
+        .replace(/\u0640+/g, "")
+        .replace(/\s+([،.؛:])/g, "$1")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
     function extractClosFromSpecText(rawText) {
-      const text = normalizeDigitsToAscii(rawText).replace(/ـ+/g, "");
+      const text = fixArabicPdfLigatures(normalizeDigitsToAscii(rawText)).replace(/\u0640+/g, "");
       const domainMap = { "1": "المعرفة والفهم", "2": "المهارات", "3": "القيم والاستقلالية والمسؤولية" };
-      // Match CLO rows like: 1.1 أن يبين ... ع3
-      const rx = /(?:^|\n)\s*([123]\.[1-9])\s+([^\n]{10,240})/g;
+      const rx = /(?:^|\n)\s*([123]\.[1-9])\s+([^\n]{10,280})/g;
       const found = [];
       const seen = new Set();
       let m;
@@ -1486,20 +1527,17 @@
         const id = m[1];
         if (seen.has(id)) continue;
         let body = m[2].replace(/\s+/g, " ").trim();
-        // Cut off teaching strategies / evaluation methods if on the same line
-        const ploMatch = body.match(/\b([عمق]\s*\d+)\b/);
-        let ploCode = ploMatch ? ploMatch[1].replace(/\s+/g, "") : (id.startsWith("1") ? "ع1" : id.startsWith("2") ? "م1" : "ق1");
-        if (ploMatch) {
-          body = body.slice(0, ploMatch.index).trim();
-        }
-        body = body.replace(/^\d+\-\s*/, "").trim();
+        const ploMatch = body.match(/(?:^|\s)([عمق]\s*\d+|\d+\s*[عمق])(?=$|\s)/);
+        const ploCode = ploMatch ? normalizePloCode(ploMatch[1], id) : normalizePloCode("", id);
+        if (ploMatch) body = body.slice(0, ploMatch.index).trim();
+        body = body.replace(/^\d+\s*[-–.]\s*/, "").trim();
         if (body.length < 8) continue;
         seen.add(id);
         found.push({
           id,
           domain: domainMap[id[0]] || "المعرفة والفهم",
           code: ploCode,
-          text: body,
+          text: cleanCloSentence(body),
           target: id.startsWith("3") ? 80 : 75,
           actual: 90,
           comment: "تحقق المستهدف بوضوح وفق نتائج التقييم.",
@@ -1514,9 +1552,345 @@
       return 0;
     }
 
+    async function extractClosFromPdfFile(file) {
+      if (!window.pdfjsLib) return 0;
+      const domainMap = { "1": "المعرفة والفهم", "2": "المهارات", "3": "القيم والاستقلالية والمسؤولية" };
+      const buf = await file.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+      const found = [];
+      const seen = new Set();
+
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const vp = page.getViewport({ scale: 1 });
+        const pageW = vp.width || 595;
+        const tc = await page.getTextContent();
+        const items = [];
+        for (const it of tc.items) {
+          const s = fixArabicPdfLigatures(normalizeDigitsToAscii((it.str || "").normalize("NFKC")))
+            .replace(/\u0640+/g, "")
+            .trim();
+          if (!s || /^[\u064B-\u065F\u0670]+$/.test(s)) continue;
+          const x = it.transform ? it.transform[4] : 0;
+          const y = it.transform ? it.transform[5] : 0;
+          items.push({ x, y, s });
+        }
+
+        // Locate CLO anchors (1.1..3.9) and domain barriers (1.0, 2.0, 3.0) in the rightmost column
+        const anchors = [];
+        for (const it of items) {
+          if (it.x >= pageW * 0.72) {
+            const m = it.s.match(/^([123])\.([0-9])$/);
+            if (m) anchors.push({ id: it.s, isDomain: m[2] === "0", y: it.y });
+          }
+        }
+        if (!anchors.some(a => !a.isDomain)) continue;
+        anchors.sort((a, b) => b.y - a.y); // top of page -> bottom of page
+
+        // Dynamic column boundary detection with verified NCAAA T-104 proportional fallbacks
+        let xIdMin = pageW * 0.81;
+        let xCloMin = pageW * 0.56;
+        let xPloMin = pageW * 0.47;
+        let xStratMin = pageW * 0.30;
+
+        const hdrId = items.find(it => /الرمز/.test(it.s) && it.x >= pageW * 0.75);
+        const hdrPlo = items.find(it => /بالبرنامج|المرتبط/.test(it.s) && it.x >= pageW * 0.40 && it.x <= pageW * 0.65);
+        const hdrStrat = items.find(it => /استراتيجيات|التدريس/.test(it.s) && it.x >= pageW * 0.25 && it.x <= pageW * 0.50);
+        const hdrEval = items.find(it => /التقييم/.test(it.s) && it.x <= pageW * 0.35);
+        if (hdrId) xIdMin = Math.max(pageW * 0.76, hdrId.x - 16);
+        if (hdrPlo) xCloMin = Math.max(pageW * 0.50, hdrPlo.x + 28);
+        if (hdrPlo && hdrStrat) xPloMin = Math.min(xCloMin - 15, (hdrPlo.x + hdrStrat.x) / 2 + 12);
+        if (hdrStrat && hdrEval) xStratMin = Math.min(xPloMin - 20, (hdrStrat.x + hdrEval.x) / 2 + 10);
+
+        const joinCol = (colItems) => {
+          if (!colItems.length) return "";
+          const lines = [];
+          for (const bi of colItems) {
+            let matched = null;
+            for (const ln of lines) {
+              if (Math.abs(ln[0].y - bi.y) <= 4.5) { matched = ln; break; }
+            }
+            if (matched) matched.push(bi);
+            else lines.push([bi]);
+          }
+          lines.sort((a, b) => b[0].y - a[0].y); // top to bottom
+          return lines.map(ln => {
+            ln.sort((a, b) => b.x - a.x); // RTL right to left
+            return ln.map(it => it.s).join(" ");
+          }).join(" ").replace(/\s+/g, " ").trim();
+        };
+
+        for (let i = 0; i < anchors.length; i++) {
+          const anc = anchors[i];
+          if (anc.isDomain || seen.has(anc.id)) continue;
+          const yCur = anc.y;
+          let yTop = yCur + 36;
+          if (i > 0) {
+            const prev = anchors[i - 1];
+            yTop = prev.isDomain ? (prev.y - 6) : ((prev.y + yCur) / 2);
+          }
+          let yBot = Math.max(52, yCur - 36);
+          if (i + 1 < anchors.length) {
+            const nxt = anchors[i + 1];
+            yBot = nxt.isDomain ? (nxt.y + 8) : ((yCur + nxt.y) / 2);
+          }
+
+          const band = items.filter(it => it.y >= yBot && it.y <= yTop);
+          const cloText = cleanCloSentence(joinCol(band.filter(it => it.x >= xCloMin && it.x < xIdMin)));
+          if (cloText.length < 6) continue;
+          const ploRaw = joinCol(band.filter(it => it.x >= xPloMin && it.x < xCloMin));
+          const evalRaw = joinCol(band.filter(it => it.x < xStratMin));
+
+          seen.add(anc.id);
+          found.push({
+            id: anc.id,
+            domain: domainMap[anc.id[0]] || "المعرفة والفهم",
+            code: normalizePloCode(ploRaw, anc.id),
+            text: cloText,
+            target: anc.id.startsWith("3") ? 80 : 75,
+            actual: 90,
+            comment: "تحقق المستهدف بوضوح وفق نتائج التقييم.",
+            tool: cleanAssessmentTools(evalRaw, anc.id),
+            sample: "• نموذج سؤال مرتبط بناتج التعلم."
+          });
+        }
+      }
+
+      if (found.length >= 2) {
+        found.sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
+        state.data.clos = found;
+        return found.length;
+      }
+      return 0;
+    }
+
+    async function extractClosFromDocxFile(file) {
+      if (!window.JSZip) return 0;
+      const domainMap = { "1": "المعرفة والفهم", "2": "المهارات", "3": "القيم والاستقلالية والمسؤولية" };
+      const buf = await file.arrayBuffer();
+      const zip = await window.JSZip.loadAsync(buf);
+      const xmlFile = zip.file("word/document.xml");
+      if (!xmlFile) return 0;
+      const xmlText = await xmlFile.async("string");
+      const parser = new DOMParser();
+      const xmlDoc = parser.parseFromString(xmlText, "application/xml");
+      const rows = xmlDoc.getElementsByTagName("w:tr");
+      const found = [];
+      const seen = new Set();
+
+      for (let i = 0; i < rows.length; i++) {
+        const cells = Array.from(rows[i].getElementsByTagName("w:tc")).map(tc => {
+          const ps = Array.from(tc.getElementsByTagName("w:p")).map(p => {
+            return Array.from(p.getElementsByTagName("w:t")).map(t => t.textContent || "").join("");
+          }).filter(Boolean);
+          return ps.join(" ").normalize("NFKC").replace(/\s+/g, " ").trim();
+        });
+        if (cells.length < 2) continue;
+        const idNorm = normalizeDigitsToAscii(cells[0]).trim();
+        if (!/^[123]\.[1-9]$/.test(idNorm) || seen.has(idNorm)) continue;
+        const cloText = cleanCloSentence(cells[1]);
+        if (cloText.length < 6) continue;
+        const ploRaw = cells.length >= 3 ? cells[2] : "";
+        const evalRaw = cells.length >= 5 ? cells[4] : (cells.length >= 4 ? cells[3] : "");
+        seen.add(idNorm);
+        found.push({
+          id: idNorm,
+          domain: domainMap[idNorm[0]] || "المعرفة والفهم",
+          code: normalizePloCode(ploRaw, idNorm),
+          text: cloText,
+          target: idNorm.startsWith("3") ? 80 : 75,
+          actual: 90,
+          comment: "تحقق المستهدف بوضوح وفق نتائج التقييم.",
+          tool: cleanAssessmentTools(evalRaw, idNorm),
+          sample: "• نموذج سؤال مرتبط بناتج التعلم."
+        });
+      }
+
+      if (found.length >= 2) {
+        found.sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
+        state.data.clos = found;
+        return found.length;
+      }
+      return 0;
+    }
+
+    function normalizeArabicForMatch(s) {
+      return fixArabicPdfLigatures(normalizeDigitsToAscii(String(s || "")))
+        .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/[^\u0600-\u06FFa-zA-Z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function extractArabicKeywords(text) {
+      const stop = new Set([
+        "ان","في","من","علي","الي","عن","مع","هذا","هذه","التي","الذي","ما","هو","هي","بين","عند","لدي","اثناء",
+        "بشكل","ضمن","منها","فيه","فيها","بها","ذلك","تلك","كل","او","ثم","كما","قد","لم","لا","غير","ذات","حول",
+        "السؤال","سؤال","الاول","الثاني","الثالث","الرابع","الخامس","اجب","اختر","ضع","علامه","صح","خطا","الاجابه","الصحيحه",
+        "اذكر","بين","اشرح","وضح","قارن","عدد","عرف","علل","ناقش","حلل","ميز","فند","استنتج","المقرر","الطالب","الطلاب"
+      ]);
+      const words = normalizeArabicForMatch(text).split(/\s+/).filter(Boolean);
+      const stems = [];
+      for (let w of words) {
+        if (w.length < 3) continue;
+        if (w.startsWith("وال") && w.length > 5) w = w.slice(3);
+        else if (w.startsWith("بال") && w.length > 5) w = w.slice(3);
+        else if (w.startsWith("كال") && w.length > 5) w = w.slice(3);
+        else if (w.startsWith("لل") && w.length > 4) w = w.slice(2);
+        else if (w.startsWith("ال") && w.length > 4) w = w.slice(2);
+        else if (w.startsWith("و") && w.length > 4) w = w.slice(1);
+        if (w.length < 3 || stop.has(w)) continue;
+        stems.push(w);
+      }
+      return Array.from(new Set(stems));
+    }
+
+    function extractExamQuestionsFromText(rawText, sourceFile = "", category = "") {
+      const cleaned = fixArabicPdfLigatures(normalizeDigitsToAscii(String(rawText || "")))
+        .replace(/\u0640+/g, "")
+        .replace(/\r/g, "\n");
+      const rawLines = cleaned.split(/\n+/).map(l => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+
+      const noiseRe = /(?:المملكة العربية|وزارة التعليم|الجامعة|كلية |قسم |اسم الطالب|الرقم الجامعي|رقم الشعبة|الشعبة\s*:|الزمن\s*:|الدرجة الكلية|الدرجة\s*:|بسم الله|انتهت الأسئلة|مع تمنياتي|تمنياتي بالتوفيق|الاختبار النهائي للفصل|اختبار أعمال السنة|الفصل الدراسي|العام الدراسي|المستوى\s*:|نموذج الإجابة|صفحة\s*\d|التوقيع|أستاذ المقرر)/;
+      const optionOnlyRe = /^(?:[أابجدهـ]|[\(\[]?[أابجدهـ1-4][\)\]\-\.])\s+[^؟?]{1,42}$/;
+      const qStartRe = /^(?:(?:س\s*\d+|السؤال\s*(?:الأول|الثاني|الثالث|الرابع|الخامس|السادس|\d+)|\d+\s*[-–.)/]|[•▪●\-–])\s*|(?:اذكر|بيّن|بين|اشرح|وضّح|وضح|قارن|عدّد|عدد|عرّف|عرف|علّل|علل|ناقش|حلّل|حلل|ميّز|ميز|فنّد|فند|استنتج|ما المقصود|ما الفرق|ما أبرز|ما أهم|بم تفسر|كيف |لماذا |هل |متى |أين |اذكري|بيني|اشرحي|اختر الإجابة|ضع علامة|أجب عن|تحدث عن|تكلّم عن|تكلم عن|برهن|دلل|دلّل|استدل|اذكر الدليل))/;
+
+      const candidates = [];
+      const seenNorm = new Set();
+
+      for (let i = 0; i < rawLines.length; i++) {
+        let line = rawLines[i];
+        if (line.length < 12) continue;
+        if (noiseRe.test(line)) continue;
+        if (optionOnlyRe.test(line) && !/[؟?]/.test(line)) continue;
+
+        const isExplicitQ = qStartRe.test(line) || /[؟?]\s*$/.test(line);
+        if (!isExplicitQ) continue;
+
+        // Merge short continuation line if current line didn't end with punctuation
+        if (i + 1 < rawLines.length && !/[.؟?!:]$/.test(line)) {
+          const nextL = rawLines[i + 1];
+          if (nextL.length >= 6 && nextL.length <= 120 && !noiseRe.test(nextL) && !qStartRe.test(nextL) && !optionOnlyRe.test(nextL)) {
+            line = (line + " " + nextL).replace(/\s+/g, " ").trim();
+            i++;
+          }
+        }
+
+        // Clean leading numbering/bullets
+        let qText = line
+          .replace(/^(?:س\s*\d+\s*[:\-–.)/]*|السؤال\s*(?:الأول|الثاني|الثالث|الرابع|الخامس|السادس|\d+)\s*[:\-–.)/]*|\d+\s*[-–.)/]+\s*|[•▪●\-–]+\s*)/, "")
+          .replace(/\s*\(\s*\d+\s*(?:درج[ةات]+|نقاط?)\s*\)\s*/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+
+        if (qText.length < 12) continue;
+        if (qText.length > 175) qText = qText.slice(0, 172).trim() + "…";
+
+        const normKey = normalizeArabicForMatch(qText).slice(0, 60);
+        if (!normKey || seenNorm.has(normKey)) continue;
+        seenNorm.add(normKey);
+        candidates.push({
+          text: qText,
+          sourceFile,
+          category,
+          keywords: extractArabicKeywords(qText)
+        });
+      }
+
+      // Fallback if strict pattern found < 2 questions (e.g., OCR or unnumbered exam): take clean medium-length Arabic sentences
+      if (candidates.length < 2) {
+        for (const line of rawLines) {
+          if (line.length < 18 || line.length > 180) continue;
+          if (noiseRe.test(line) || optionOnlyRe.test(line)) continue;
+          if (!/[\u0600-\u06FF]{4,}/.test(line)) continue;
+          const qText = line.replace(/^[•▪●\-–\d\s.)/]+/, "").trim();
+          const normKey = normalizeArabicForMatch(qText).slice(0, 60);
+          if (!normKey || seenNorm.has(normKey) || qText.length < 14) continue;
+          seenNorm.add(normKey);
+          candidates.push({
+            text: qText,
+            sourceFile,
+            category,
+            keywords: extractArabicKeywords(qText)
+          });
+          if (candidates.length >= 25) break;
+        }
+      }
+      return candidates;
+    }
+
+    function mapExamQuestionsToClos() {
+      const bank = state.data.examQuestionBank || [];
+      const clos = state.data.clos || [];
+      if (!clos.length) return 0;
+
+      const defaultStub = "• نموذج سؤال مرتبط بناتج التعلم.";
+      if (!bank.length) {
+        // Restore stub only for previously auto-filled rows if all exam files were removed
+        clos.forEach(c => {
+          if (c.sampleAuto) {
+            c.sample = defaultStub;
+            c.sampleAuto = false;
+          }
+        });
+        return 0;
+      }
+
+      const usageCount = new Map();
+      let mappedClos = 0;
+
+      for (const clo of clos) {
+        const curSample = (clo.sample || "").trim();
+        const canAutoFill = !curSample || curSample === defaultStub || curSample.includes("نموذج سؤال مرتبط بناتج التعلم") || clo.sampleAuto === true;
+        if (!canAutoFill) continue;
+
+        const cloKws = extractArabicKeywords(clo.text || "");
+        const isValuesDomain = (clo.id || "").startsWith("3") || (clo.domain || "").includes("القيم");
+
+        const scored = bank.map((q, idx) => {
+          let score = 0;
+          const qKws = q.keywords || extractArabicKeywords(q.text);
+          for (const ck of cloKws) {
+            for (const qk of qKws) {
+              if (ck === qk) { score += 4; break; }
+              if (ck.length >= 4 && qk.length >= 4 && (ck.slice(0, 4) === qk.slice(0, 4) || ck.includes(qk) || qk.includes(ck))) {
+                score += 2; break;
+              }
+            }
+          }
+          const catText = (q.category || "") + " " + (q.sourceFile || "");
+          if (isValuesDomain && /أعمال السنة|مشاريع|تكليف|نشاط|مشاركة/.test(catText)) score += 1.5;
+          if (!isValuesDomain && /نهائي|اختبار/.test(catText)) score += 0.8;
+          const used = usageCount.get(idx) || 0;
+          score -= used * 2.5;
+          return { idx, q, score };
+        });
+
+        scored.sort((a, b) => b.score - a.score);
+        const picks = [];
+        if (scored.length > 0) {
+          picks.push(scored[0]);
+          if (scored.length > 1 && scored[1].score >= 2 && bank.length >= clos.length) {
+            picks.push(scored[1]);
+          }
+        }
+
+        if (picks.length) {
+          picks.forEach(p => usageCount.set(p.idx, (usageCount.get(p.idx) || 0) + 1));
+          clo.sample = picks.map(p => `• ${p.q.text}`).join("\n");
+          clo.sampleAuto = true;
+          mappedClos++;
+        }
+      }
+      return mappedClos;
+    }
+
     function extractCourseMetadataFromText(rawText, fileName = "") {
       const m = state.data.meta;
-      const text = normalizeDigitsToAscii(rawText).replace(/ـ+/g, "");
+      const text = fixArabicPdfLigatures(normalizeDigitsToAscii(rawText));
       const normFile = normalizeDigitsToAscii(fileName);
       const extractedFields = [];
 
@@ -1530,97 +1904,44 @@
         }
       };
 
-      const stopRe = /(?:رمز المقرر|رقم المقرر|القسم العلمي|البرنامج الأكاديمي|البرنامج|الكلية|المؤسسة|العام الدراسي|الفصل الدراسي|أستاذ المقرر|منسق المقرر|عدد الشعب|مكان تقديم|تاريخ إعداد|نسخة التوصيف|القسم رئيس|رئيس القسم)/;
+      const stopRe = /(?:رمز المقرر|رقم المقرر|القسم العلمي|البرنامج الأكاديمي|البرنامج|الكلية|المؤسسة|العام الدراسي|الفصل الدراسي|أستاذ المقرر|اسم أستاذ المقرر|منسق المقرر|عدد الشعب|الشعبة|مكان تقديم|تاريخ إعداد|نسخة التوصيف|اسم رئيس القسم|رئيس القسم|التوقيع|المقر الرئيسي|النشاط|الدرجة)/;
 
-      function grab(patterns, maxLen = 70) {
-        for (const rx of patterns) {
-          const match = text.match(rx);
+      function grabLine(labelRegex, maxLen = 68) {
+        const lines = text.split(/\r?\n/);
+        for (const line of lines) {
+          const match = line.match(labelRegex);
           if (match && match[1]) {
             let val = cleanExtractedVal(match[1]);
             val = val.split(stopRe)[0].trim();
+            val = cleanExtractedVal(val);
             if (val && val.length <= maxLen) return val;
           }
         }
         return "";
       }
 
-      // 1. Standard & Word-PDF leading-colon patterns
-      setIfFound("courseName", "اسم المقرر", grab([
-        /[:：]?\s*اسم المقرر\s*[:：]?\s*([^\n\r|]+)/,
-        /[:：]?\s*المقرر الدراسي\s*[:：]?\s*([^\n\r|]+)/,
-        /[:：]?\s*عنوان المقرر\s*[:：]?\s*([^\n\r|]+)/
-      ], 60));
+      // Now that PDF lines are sorted Right-to-Left (b.x - a.x), every label is on the RIGHT and its exact value follows on the LEFT!
+      setIfFound("courseName", "اسم المقرر", grabLine(/(?:اسم المقرر|المقرر الدراسي|عنوان المقرر)\s*[:：]?\s*(.+)/, 60));
+      setIfFound("courseCode", "رمز المقرر", grabLine(/(?:رمز المقرر|رقم المقرر|الرمز والرقم)\s*[:：]?\s*(.+)/, 40));
+      setIfFound("program", "البرنامج الأكاديمي", grabLine(/(?:البرنامج الأكاديمي|البرنامج)\s*[:：]?\s*(.+)/, 65));
+      setIfFound("dept", "القسم العلمي", grabLine(/(?:القسم العلمي|القسم)\s*[:：]\s*(.+)/, 60) || grabLine(/القسم العلمي\s+(.+)/, 60));
+      setIfFound("college", "الكلية", grabLine(/الكلية\s*[:：]?\s*(.+)/, 65));
+      setIfFound("institution", "المؤسسة", grabLine(/المؤسسة\s*[:：]?\s*(.+)/, 70) || grabLine(/(الجامعة\s+الإسلامية(?:\s+بالمدينة\s+المنورة)?)/, 70));
+      setIfFound("instructor", "أستاذ المقرر", grabLine(/(?:اسم\s+)?أستاذ المقرر\s*[:：]?\s*(.+)/, 60) || grabLine(/(?:عضو هيئة التدريس|مدرس المقرر)\s*[:：]?\s*(.+)/, 60));
+      setIfFound("coordinator", "منسق المقرر", grabLine(/منسق المقرر\s*[:：]?\s*(.+)/, 60));
 
-      setIfFound("courseCode", "رمز المقرر", grab([
-        /[:：]?\s*رمز المقرر\s*[:：]?\s*([^\n\r|]+)/,
-        /[:：]?\s*رقم المقرر\s*[:：]?\s*([^\n\r|]+)/,
-        /[:：]?\s*الرمز والرقم\s*[:：]?\s*([^\n\r|]+)/
-      ], 40));
-
-      setIfFound("dept", "القسم العلمي", grab([
-        /[:：]?\s*القسم العلمي\s*[:：]?\s*([^\n\r|]+)/,
-        /[:：]?\s*القسم\s*[:：]\s*([^\n\r|]+)/
-      ], 60));
-
-      setIfFound("program", "البرنامج الأكاديمي", grab([
-        /[:：]?\s*البرنامج الأكاديمي\s*[:：]?\s*([^\n\r|]+)/,
-        /[:：]?\s*البرنامج\s*[:：]?\s*([^\n\r|]+)/
-      ], 65));
-
-      setIfFound("college", "الكلية", grab([
-        /[:：]?\s*الكلية\s*[:：]?\s*([^\n\r|]+)/
-      ], 65));
-
-      setIfFound("institution", "المؤسسة", grab([
-        /[:：]?\s*المؤسسة\s*[:：]?\s*([^\n\r|]+)/,
-        /(الجامعة\s+[^\n\r،,|]{4,45})/
-      ], 70));
-
-      setIfFound("year", "العام الدراسي", grab([
-        /[:：]?\s*العام الدراسي\s*[:：]?\s*([^\n\r|]+)/,
-        /[:：]?\s*العام الجامعي\s*[:：]?\s*([^\n\r|]+)/,
-        /(14[345]\d)\s*\/\d{1,2}\/\d{1,2}/,
-        /(14[345]\d\s*هـ?)/
-      ], 25));
-      if (m.year && /^14\d\d$/.test(m.year.trim())) m.year = m.year.trim() + "هـ";
-
-      setIfFound("term", "الفصل الدراسي", grab([
-        /[:：]?\s*الفصل الدراسي\s*[:：]?\s*([^\n\r|]+)/,
-        /(الفصل\s+(?:الأول|الثاني|الثالث|الصيفي))/
-      ], 30));
-
-      setIfFound("instructor", "أستاذ المقرر", grab([
-        /[:：]?\s*أستاذ المقرر\s*[:：]?\s*([^\n\r|]+)/,
-        /[:：]?\s*عضو هيئة التدريس\s*[:：]?\s*([^\n\r|]+)/,
-        /[:：]?\s*مدرس المقرر\s*[:：]?\s*([^\n\r|]+)/
-      ], 60));
-
-      setIfFound("coordinator", "منسق المقرر", grab([
-        /[:：]?\s*منسق المقرر\s*[:：]?\s*([^\n\r|]+)/
-      ], 60));
-
-      // 2. Edugate / Banner Arabic visual-reversed PDF patterns
-      const eduCourse = text.match(/المقرر\s+اسم\s*([^\n\r]+)/);
-      if (eduCourse && eduCourse[1]) {
-        const rawC = eduCourse[1].replace(/الرئيسي|المقر/g, "").trim();
-        setIfFound("courseName", "اسم المقرر", reverseArabicWords(rawC));
-      }
-      const eduCode = text.match(/المقرر\s+رمز\s*([0-9]+\s*[\u0600-\u06FF]+|[\u0600-\u06FF]+\s*[0-9]+)/);
-      if (eduCode && eduCode[1]) {
-        const parts = eduCode[1].replace(/الشعبة.*$/, "").trim();
-        const swapped = parts.match(/^(\d+)\s*([\u0600-\u06FF]+)$/);
-        setIfFound("courseCode", "رمز المقرر", swapped ? `${swapped[2]} ${swapped[1]}` : parts);
-      }
-      const eduInst = text.match(/المقرر\s+أستاذ\s+اسم\s*([^:\n\r]+)/);
-      if (eduInst && eduInst[1]) {
-        const rawI = eduInst[1].replace(/القسم\s+رئيس.*$/, "").trim();
-        setIfFound("instructor", "أستاذ المقرر", reverseArabicWords(rawI));
-      }
-      if (/الاسلامية\s+الجامعة|الإسلامية\s+الجامعة/.test(text)) {
-        setIfFound("institution", "المؤسسة", "الجامعة الإسلامية بالمدينة المنورة");
+      const yearVal = grabLine(/(?:العام الدراسي|العام الجامعي)\s*[:：]?\s*(.+)/, 25)
+        || (text.match(/(14[345]\d)\s*\/\d{1,2}\/\d{1,2}/) || [])[1]
+        || (text.match(/(14[345]\d\s*هـ)/) || [])[1]
+        || "";
+      if (yearVal) {
+        const cleanY = /^\d{4}$/.test(yearVal.trim()) ? yearVal.trim() + "هـ" : yearVal.trim();
+        setIfFound("year", "العام الدراسي", cleanY);
       }
 
-      // 3. Auto-detect section numbers from BOTH file text and file name
+      setIfFound("term", "الفصل الدراسي", grabLine(/الفصل الدراسي\s*[:：]?\s*(.+)/, 30) || grabLine(/(الفصل\s+(?:الأول|الثاني|الثالث|الصيفي))/, 30));
+
+      // Auto-detect section numbers from BOTH file text and file name
       const secCandidates = new Set(m.sectionsList || []);
       [text, normFile].forEach(src => {
         const rx = /(?:الشعبة|شعبة|قاعة|section|sec)\s*[:：\-_#]?\s*\(?(\d{2,5})\)?/gi;
@@ -1634,11 +1955,8 @@
       });
       const prevLen = (m.sectionsList || []).length;
       m.sectionsList = Array.from(secCandidates);
-      if (m.sectionsList.length > prevLen) {
-        extractedFields.push(`الشعب (${m.sectionsList.length})`);
-      }
+      if (m.sectionsList.length > prevLen) extractedFields.push(`الشعب (${m.sectionsList.length})`);
 
-      // 4. Auto-extract CLOs if this looks like a Course Specification
       const cloCount = extractClosFromSpecText(rawText);
       if (cloCount > 0) extractedFields.push(`${cloCount} نواتج تعلم`);
 
@@ -1664,23 +1982,32 @@
       for (let p = 1; p <= pdf.numPages; p++) {
         const page = await pdf.getPage(p);
         const tc = await page.getTextContent();
-        // Group items by Y coordinate so line structure is preserved accurately!
+        // Group items by Y coordinate (7pt tolerance keeps RTL student rows intact on one line!)
         const rowsMap = new Map();
         for (const it of tc.items) {
-          const str = (it.str || "").normalize("NFKC");
+          const str = (it.str || "").normalize("NFKC").trim();
           if (!str) continue;
-          const yKey = Math.round((it.transform ? it.transform[5] : 0) / 4);
+          const yVal = it.transform ? it.transform[5] : 0;
           const xVal = it.transform ? it.transform[4] : 0;
-          if (!rowsMap.has(yKey)) rowsMap.set(yKey, []);
-          rowsMap.get(yKey).push({ x: xVal, s: str });
+          // Find an existing row within 5pt of yVal
+          let matchedY = null;
+          for (const existingY of rowsMap.keys()) {
+            if (Math.abs(existingY - yVal) <= 5) { matchedY = existingY; break; }
+          }
+          const keyY = matchedY !== null ? matchedY : yVal;
+          if (!rowsMap.has(keyY)) rowsMap.set(keyY, []);
+          rowsMap.get(keyY).push({ x: xVal, s: str });
         }
         const sortedYs = Array.from(rowsMap.keys()).sort((a, b) => b - a);
         for (const y of sortedYs) {
-          const lineItems = rowsMap.get(y).sort((a, b) => a.x - b.x);
-          full += lineItems.map(i => i.s).join(" ").replace(/\s+/g, " ").trim() + "\n";
+          const items = rowsMap.get(y);
+          const joinedSample = items.map(i => i.s).join(" ");
+          const hasArabic = /[\u0600-\u06FF]/.test(joinedSample);
+          // CRITICAL: Sort Arabic RTL lines Right-to-Left (largest X first) so Label precedes Value and Student ID precedes Grade!
+          items.sort((a, b) => hasArabic ? (b.x - a.x) : (a.x - b.x));
+          full += items.map(i => i.s).join(" ").replace(/\s+/g, " ").trim() + "\n";
         }
       }
-      // If PDF is scanned image with almost no embedded text, fallback to local OCR on first 2 pages
       if (full.replace(/\s+/g, "").length < 30 && window.Tesseract) {
         const pages = await renderPdfPagesAsImages(file, 2);
         for (const pg of pages) {
@@ -1727,30 +2054,50 @@
         "ع": "W", "م": "W", "W": "W", "منسحب": "W"
       };
 
-      // Pass 1: High-accuracy Edugate / Banner student-row parser (handles concatenated digits & visual "+أ")
+      // Pass 1: Precision Edugate / Banner student-row parser (each row has a 9-10 digit student ID)
       let eduMatched = 0;
       const lines = text.split(/\r?\n/);
       for (const rawLine of lines) {
         const s = rawLine.trim();
         if (!s) continue;
-        // Student row starts with serial + 8-10 digit university ID (or contains a 9-10 digit university ID)
-        if (/^\d{1,3}\s*\d{8,10}/.test(s) || /\b\d{9,10}\b/.test(s)) {
-          const mDash = s.match(/-{3,}\s*([حعهم]|هـ|DN|W)\s*$/i);
+        // Skip summary table lines on last page
+        if (/95-100|90-94|85-89|80-84|75-79|70-74|65-69|60-64|0-59/.test(s)) continue;
+        // Identify real student rows by 8-10 digit student ID
+        if (/\b\d{8,10}\b/.test(s)) {
+          // Normalize separated plus sign ("أ +" or "+ أ" -> "أ+")
+          const normRow = s
+            .replace(/([أابجد])\s*\+/g, "$1+")
+            .replace(/\+\s*([أابجد])/g, "$1+")
+            .replace(/([A-D])\s*\+/gi, "$1+")
+            .replace(/\+\s*([A-D])/gi, "$1+");
+
+          // Check deprived / withdrawn / fail with dashes
+          const mDash = normRow.match(/-{3,}\s*([حعهم]|هـ|DN|W)(?=$|\s)/i) || normRow.match(/(?:^|\s)([حعهم]|هـ|DN|W)\s*-{3,}/i);
           if (mDash) {
             const key = gmap[mDash[1].toUpperCase()] || gmap[mDash[1]];
             if (key) { counts[key]++; eduMatched++; }
             continue;
           }
-          const mGr = s.match(/(\d{2,3})\s*(\+[أابجد]|[أابجد]\+|[أابجد]|هـ|A\+|A|B\+|B|C\+|C|D\+|D|F)\s*$/i);
-          if (mGr) {
-            const rawTok = mGr[2];
+
+          // Check grade token (at end of RTL row OR start of LTR row)
+          const mGrEnd = normRow.match(/(\d{2,3})\s*([أابجد]\+|[أابجد]|هـ|A\+|B\+|C\+|D\+|[A-DF])\s*$/i);
+          const mGrStart = normRow.match(/^([أابجد]\+|[أابجد]|هـ|A\+|B\+|C\+|D\+|[A-DF])\s*(\d{2,3})\b/i);
+          const mGrAny = normRow.match(/\b(\d{2,3})\s+([أابجد]\+|[أابجد]|هـ|A\+|B\+|C\+|D\+|[A-DF])(?:\s|$)/i);
+
+          let rawTok = null, numStr = null;
+          if (mGrEnd) { numStr = mGrEnd[1]; rawTok = mGrEnd[2]; }
+          else if (mGrStart) { rawTok = mGrStart[1]; numStr = mGrStart[2]; }
+          else if (mGrAny) { numStr = mGrAny[1]; rawTok = mGrAny[2]; }
+
+          if (rawTok) {
             const key = gmap[rawTok] || gmap[rawTok.toUpperCase()];
             if (key) {
               counts[key]++;
               eduMatched++;
-              const numStr = mGr[1];
-              const v = (numStr.length === 3 && Number(numStr) === 100) ? 100 : Number(numStr.slice(-2));
-              if (v >= 0 && v <= 100) scores.push(v);
+              if (numStr) {
+                const v = (numStr.length === 3 && Number(numStr) === 100) ? 100 : Number(numStr.slice(-2));
+                if (v >= 0 && v <= 100) scores.push(v);
+              }
             }
           }
         }
@@ -1761,12 +2108,17 @@
         return { counts, matched: eduMatched, avg };
       }
 
-      // Pass 2: General fallback parser for Excel / CSV / pasted text
+      // Pass 2: General fallback parser for Excel / CSV / pasted text (normalize spaced "+ أ" -> "أ+")
+      const cleanText = text
+        .replace(/([أابجد])\s*\+/g, "$1+")
+        .replace(/\+\s*([أابجد])/g, "$1+")
+        .replace(/([A-D])\s*\+/gi, "$1+");
+
       const tokenRules = [
-        { key: "A+", rx: /(?:^|[\s,;|])(?:A\+|\+أ|أ\+)(?=$|[\s,;|])/gi },
-        { key: "B+", rx: /(?:^|[\s,;|])(?:B\+|\+ب|ب\+)(?=$|[\s,;|])/gi },
-        { key: "C+", rx: /(?:^|[\s,;|])(?:C\+|\+ج|ج\+)(?=$|[\s,;|])/gi },
-        { key: "D+", rx: /(?:^|[\s,;|])(?:D\+|\+د|د\+)(?=$|[\s,;|])/gi },
+        { key: "A+", rx: /(?:^|[\s,;|])(?:A\+|أ\+)(?=$|[\s,;|])/gi },
+        { key: "B+", rx: /(?:^|[\s,;|])(?:B\+|ب\+)(?=$|[\s,;|])/gi },
+        { key: "C+", rx: /(?:^|[\s,;|])(?:C\+|ج\+)(?=$|[\s,;|])/gi },
+        { key: "D+", rx: /(?:^|[\s,;|])(?:D\+|د\+)(?=$|[\s,;|])/gi },
         { key: "DN", rx: /(?:^|[\s,;|])(?:DN|محروم|ح)(?=$|[\s,;|])/gi },
         { key: "W", rx: /(?:^|[\s,;|])(?:W|منسحب|ع)(?=$|[\s,;|])/gi },
         { key: "A", rx: /(?:^|[\s,;|])(?:A|أ)(?=$|[\s,;|])/g },
@@ -1777,7 +2129,7 @@
       ];
       let matched = 0;
       tokenRules.forEach(tr => {
-        const m = text.match(tr.rx);
+        const m = cleanText.match(tr.rx);
         if (m) { counts[tr.key] += m.length; matched += m.length; }
       });
       return { counts, matched, avg: "" };
@@ -1791,13 +2143,11 @@
       for (const line of lines) {
         const nums = (line.match(/\d+(?:\.\d+)?/g) || []).map(Number);
         if (nums.length >= 5) {
-          // Try any contiguous window of 5 numbers summing near 100 (95..105)
           for (let i = 0; i <= nums.length - 5; i++) {
             const slice = nums.slice(i, i + 5);
             const sum = slice.reduce((a, b) => a + b, 0);
             if (sum >= 94 && sum <= 106) {
               rows.push(slice);
-              // Check if an integer respondent count (5..500) sits immediately before or after the 5 percentages
               const after = nums[i + 5];
               const before = nums[i - 1];
               if (!detectedN && Number.isInteger(after) && after >= 5 && after <= 500) detectedN = after;
@@ -1913,8 +2263,11 @@
       document.querySelectorAll("[data-rm-gf]").forEach(btn => {
         btn.addEventListener("click", e => {
           up.gradeFiles.splice(Number(e.target.getAttribute("data-rm-gf")), 1);
-          renderStep2(d);
-          persistState();
+          GRADE_KEYS.forEach(k => { d.grades[k.key] = 0; });
+          up.gradeFiles.forEach(gf => {
+            if (gf.counts) GRADE_KEYS.forEach(k => { d.grades[k.key] += (Number(gf.counts[k.key]) || 0); });
+          });
+          renderAll();
         });
       });
 
@@ -1957,22 +2310,37 @@
         });
       });
 
-      // 4. Evidence files upload confirmation
-      document.getElementById("evidenceFilesCount").textContent = d.evidenceItems.length
-        ? `✓ تم رفع ${fmtNum(d.evidenceItems.length)} ملف`
+      // 4. Evidence files upload confirmation (grouped by original filename so 2 PDFs show as 2 files, not 8 pages!)
+      const evGroupsMap = new Map();
+      d.evidenceItems.forEach(ev => {
+        const fname = ev.sourceFile || ev.name.replace(/\s*—\s*صفحة\s*[٠-٩0-9]+$/, "");
+        if (!evGroupsMap.has(fname)) evGroupsMap.set(fname, { name: fname, category: ev.category, pages: 0 });
+        evGroupsMap.get(fname).pages++;
+      });
+      const evGroups = Array.from(evGroupsMap.values());
+      document.getElementById("evidenceFilesCount").textContent = evGroups.length
+        ? `✓ تم رفع ${fmtNum(evGroups.length)} ملف`
         : "٠ ملفات";
-      document.getElementById("uploadedEvidenceList").innerHTML = d.evidenceItems.map((ev, i) => `
+      document.getElementById("uploadedEvidenceList").innerHTML = evGroups.map((grp, i) => `
         <div class="uploaded-ok-chip">
           <div class="flex items-center gap-2 min-w-0">
             <span class="uploaded-ok-badge">✓ تم الرفع</span>
-            <span class="truncate font-bold">${escHtml(ev.name)}</span>
+            <span class="truncate font-bold">${escHtml(grp.name)}${grp.pages > 1 ? ` (${fmtNum(grp.pages)} صفحات)` : ""}</span>
           </div>
-          <button data-rm-ev="${i}" type="button" class="text-rose-600 hover:text-rose-800 font-extrabold px-1 flex-shrink-0" title="حذف الملف">✕</button>
+          <button data-rm-ev-file="${escHtml(grp.name)}" type="button" class="text-rose-600 hover:text-rose-800 font-extrabold px-1 flex-shrink-0" title="حذف الملف">✕</button>
         </div>
       `).join("") || `<p class="text-slate-400 text-[11px]">ارفع نماذج الاختبار النهائي وأعمال السنة لتجميعها في الملف الرابع.</p>`;
-      document.querySelectorAll("[data-rm-ev]").forEach(btn => {
+      document.querySelectorAll("[data-rm-ev-file]").forEach(btn => {
         btn.addEventListener("click", e => {
-          d.evidenceItems.splice(Number(e.target.getAttribute("data-rm-ev")), 1);
+          const targetFile = e.currentTarget.getAttribute("data-rm-ev-file");
+          d.evidenceItems = d.evidenceItems.filter(ev => {
+            const fname = ev.sourceFile || ev.name.replace(/\s*—\s*صفحة\s*[٠-٩0-9]+$/, "");
+            return fname !== targetFile;
+          });
+          if (d.examQuestionBank) {
+            d.examQuestionBank = d.examQuestionBank.filter(q => q.sourceFile !== targetFile);
+            mapExamQuestionsToClos();
+          }
           renderAll();
         });
       });
@@ -2557,24 +2925,56 @@
         </table>
 
         <div class="official-sec-heading">فهرس النماذج والشواهد المرفقة</div>
-        ${evList.length ? `
-          <table class="official-table">
-            <thead><tr><th style="width:10%;">م</th><th style="width:35%;">التصنيف</th><th style="width:55%;">اسم الملف / النموذج</th></tr></thead>
-            <tbody>${evList.map((ev, i) => `<tr><td>${fmtNum(i + 1)}</td><td><strong>${escHtml(ev.category)}</strong></td><td style="text-align:right;">${escHtml(ev.name)}</td></tr>`).join("")}</tbody>
-          </table>
-        ` : `
-          <p style="font-size:14.5px;margin:6px 0;text-align:justify;">تتضمن هذه الوثيقة نماذج فعلية من أسئلة الاختبار النهائي وأعمال السنة المرتبطة بنواتج تعلم المقرر:</p>
-          <table class="official-table">
-            <thead><tr><th style="width:12%;">الناتج</th><th style="width:24%;">أداة التقييم</th><th style="width:64%;">نماذج الاختبارات وأعمال السنة</th></tr></thead>
-            <tbody>${d.clos.map(c => `<tr><td><strong>${fmtNum(c.id)}</strong> (${escHtml(c.code)})</td><td>${escHtml(c.tool)}</td><td style="text-align:right;">${escHtml(c.sample).replace(/\n/g, "<br/>")}</td></tr>`).join("")}</tbody>
-          </table>
-        `}
+        ${(() => {
+          if (!evList.length) {
+            return `
+              <p style="font-size:14.5px;margin:6px 0;text-align:justify;">تتضمن هذه الوثيقة نماذج فعلية من أسئلة الاختبار النهائي وأعمال السنة المرتبطة بنواتج تعلم المقرر:</p>
+              <table class="official-table">
+                <thead><tr><th style="width:12%;">الناتج</th><th style="width:24%;">أداة التقييم</th><th style="width:64%;">نماذج الاختبارات وأعمال السنة</th></tr></thead>
+                <tbody>${d.clos.map(c => `<tr><td><strong>${fmtNum(c.id)}</strong> (${escHtml(c.code)})</td><td>${escHtml(c.tool)}</td><td style="text-align:right;">${escHtml(c.sample).replace(/\n/g, "<br/>")}</td></tr>`).join("")}</tbody>
+              </table>
+            `;
+          }
+          const grouped = [];
+          const gMap = new Map();
+          evList.forEach(ev => {
+            const rawFname = ev.sourceFile || ev.name.replace(/\s*—\s*صفحة\s*[٠-٩0-9]+$/, "");
+            const cleanTitle = rawFname.replace(/\.[^.]+$/, "");
+            if (!gMap.has(rawFname)) {
+              const g = { rawFname, title: cleanTitle, category: ev.category, items: [] };
+              gMap.set(rawFname, g);
+              grouped.push(g);
+            }
+            gMap.get(rawFname).items.push(ev);
+          });
+          return `
+            <table class="official-table">
+              <thead><tr><th style="width:8%;">م</th><th style="width:32%;">التصنيف</th><th style="width:44%;">اسم الملف / النموذج</th><th style="width:16%;">عدد الصفحات</th></tr></thead>
+              <tbody>${grouped.map((g, i) => `<tr><td>${fmtNum(i + 1)}</td><td><strong>${escHtml(g.category)}</strong></td><td style="text-align:right;">${escHtml(g.title)}</td><td>${g.items.length === 1 ? "صفحة واحدة" : `${fmtNum(g.items.length)} صفحات`}</td></tr>`).join("")}</tbody>
+            </table>
+          `;
+        })()}
       `);
 
-      const pagesHtml = evList.map((ev, i) => wrapOfficialSheet(`
-        <div class="official-sec-heading" style="margin-top:0;">شاهد (${fmtNum(i + 1)}): ${escHtml(ev.category)} — ${escHtml(ev.name)}</div>
-        ${ev.imgData ? `<div style="text-align:center;margin-top:8px;"><img src="${ev.imgData}" alt="${escHtml(ev.name)}" style="max-width:100%;max-height:720px;border:1px solid #CFD8E3;border-radius:6px;margin:0 auto;display:block;" /></div>` : `<p style="font-size:14px;padding:16px;text-align:center;color:#475569;">ملف مرفق: ${escHtml(ev.name)}</p>`}
-      `)).join("");
+      const groupedForPages = [];
+      const gpMap = new Map();
+      evList.forEach(ev => {
+        const rawFname = ev.sourceFile || ev.name.replace(/\s*—\s*صفحة\s*[٠-٩0-9]+$/, "");
+        const cleanTitle = rawFname.replace(/\.[^.]+$/, "");
+        if (!gpMap.has(rawFname)) {
+          const g = { rawFname, title: cleanTitle, category: ev.category, items: [] };
+          gpMap.set(rawFname, g);
+          groupedForPages.push(g);
+        }
+        gpMap.get(rawFname).items.push(ev);
+      });
+
+      const pagesHtml = groupedForPages.map((g, gi) =>
+        g.items.map((ev, pi) => wrapOfficialSheet(`
+          <div class="official-sec-heading" style="margin-top:0;">نموذج (${fmtNum(gi + 1)}): ${escHtml(g.category)} — ${escHtml(g.title)}${g.items.length > 1 ? ` (صفحة ${fmtNum(pi + 1)} من ${fmtNum(g.items.length)})` : ""}</div>
+          ${ev.imgData ? `<div style="text-align:center;margin-top:8px;"><img src="${ev.imgData}" alt="${escHtml(g.title)}" style="max-width:100%;max-height:720px;border:1px solid #CFD8E3;border-radius:6px;margin:0 auto;display:block;" /></div>` : `<p style="font-size:14px;padding:16px;text-align:center;color:#475569;">ملف مرفق: ${escHtml(g.title)}</p>`}
+        `)).join("")
+      ).join("");
 
       return coverHtml + pagesHtml;
     }
@@ -2826,6 +3226,17 @@
       state.data.uploads.specName = f.name;
       const text = await extractTextFromAnyFile(f);
       const found = extractCourseMetadataFromText(text, f.name);
+      let structuredClos = 0;
+      try {
+        if (/\.pdf$/i.test(f.name)) structuredClos = await extractClosFromPdfFile(f);
+        else if (/\.docx$/i.test(f.name)) structuredClos = await extractClosFromDocxFile(f);
+      } catch (err) { console.warn("Structured CLO extraction fallback:", err); }
+      if (structuredClos > 0) {
+        const idxClo = found.findIndex(x => x.includes("نواتج تعلم"));
+        if (idxClo >= 0) found[idxClo] = `${structuredClos} نواتج تعلم`;
+        else found.push(`${structuredClos} نواتج تعلم`);
+      }
+      mapExamQuestionsToClos();
       renderAll();
       showToast(found.length ? `تم رفع توصيف المقرر واستخلاص ${fmtNum(found.length)} حقول تلقائيًا.` : `تم رفع توصيف المقرر: ${f.name}`);
       e.target.value = "";
@@ -2841,14 +3252,24 @@
           text = await extractTextFromAnyFile(f);
           extractCourseMetadataFromText(text, f.name);
           const parsed = parseGradesFromTokens(text);
-          if (parsed.matched > 0) {
-            GRADE_KEYS.forEach(k => { state.data.grades[k.key] = (Number(state.data.grades[k.key]) || 0) + parsed.counts[k.key]; });
-            if (parsed.avg) state.data.meta.avgScore = parsed.avg;
-            totalAdded += parsed.matched;
+          // Replace if same filename uploaded again (prevents accidental double-counting)
+          const existingIdx = state.data.uploads.gradeFiles.findIndex(gf => gf.name === f.name);
+          const entry = { name: f.name, count: parsed.matched, counts: parsed.counts, avg: parsed.avg || "" };
+          if (existingIdx >= 0) state.data.uploads.gradeFiles[existingIdx] = entry;
+          else state.data.uploads.gradeFiles.push(entry);
+          totalAdded += parsed.matched;
+          // Recompute total grades cleanly from all uploaded grade files
+          const hasAnyCounts = state.data.uploads.gradeFiles.some(gf => gf.counts && gf.count > 0);
+          if (hasAnyCounts) {
+            GRADE_KEYS.forEach(k => { state.data.grades[k.key] = 0; });
+            state.data.uploads.gradeFiles.forEach(gf => {
+              if (gf.counts) GRADE_KEYS.forEach(k => { state.data.grades[k.key] += (Number(gf.counts[k.key]) || 0); });
+            });
+            const avgs = state.data.uploads.gradeFiles.map(gf => Number(gf.avg)).filter(v => v > 0);
+            if (avgs.length) state.data.meta.avgScore = (avgs.reduce((a, b) => a + b, 0) / avgs.length).toFixed(1);
           }
-          state.data.uploads.gradeFiles.push({ name: f.name, count: parsed.matched });
         } catch (err) {
-          state.data.uploads.gradeFiles.push({ name: f.name, count: 0 });
+          state.data.uploads.gradeFiles.push({ name: f.name, count: 0, counts: null, avg: "" });
         }
       }
       renderAll();
@@ -2894,26 +3315,61 @@
     document.getElementById("inputEvidenceFiles").addEventListener("change", async e => {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
-      const cat = document.getElementById("evidenceCategorySelect").value;
+      const selectedCat = document.getElementById("evidenceCategorySelect").value;
+      const detectFileCategory = (fname, fallback) => {
+        const s = (fname || "").toLowerCase();
+        if (/أعمال|اعمال|نصفي|فصلي|دوري|midterm|quiz/.test(s)) return "اختبار أعمال السنة";
+        if (/نهائي|النهائي|final/.test(s)) return "نموذج الاختبار النهائي";
+        if (/تكليف|واجب|بحث|مشروع|نشاط|مشاريع/.test(s)) return "تكليفات وأنشطة ومشاريع";
+        if (/إجاب|اجاب|عين[ةات]|طالب|طلاب/.test(s)) return "عينات من إجابات الطلاب";
+        return fallback;
+      };
+      if (!state.data.examQuestionBank) state.data.examQuestionBank = [];
+      let extractedQCount = 0;
+
       for (const f of files) {
+        const cat = detectFileCategory(f.name, selectedCat);
         try {
+          // Remove any previous pages & questions from the same filename to avoid duplicates
+          state.data.evidenceItems = state.data.evidenceItems.filter(ev => (ev.sourceFile || ev.name) !== f.name);
+          state.data.examQuestionBank = state.data.examQuestionBank.filter(q => q.sourceFile !== f.name);
+
           if (f.type.startsWith("image/")) {
             const dataUrl = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result)); fr.readAsDataURL(f); });
-            state.data.evidenceItems.push({ category: cat, name: f.name, imgData: dataUrl });
+            state.data.evidenceItems.push({ category: cat, name: f.name, sourceFile: f.name, imgData: dataUrl });
           } else if (f.name.toLowerCase().endsWith(".pdf")) {
-            const pages = await renderPdfPagesAsImages(f, 4);
+            const pages = await renderPdfPagesAsImages(f, 12);
             if (pages.length) {
-              pages.forEach(p => state.data.evidenceItems.push({ category: cat, name: `${f.name} — صفحة ${fmtNum(p.pageNum)}`, imgData: p.imgData }));
+              pages.forEach(p => state.data.evidenceItems.push({ category: cat, name: `${f.name} — صفحة ${fmtNum(p.pageNum)}`, sourceFile: f.name, imgData: p.imgData }));
             } else {
-              state.data.evidenceItems.push({ category: cat, name: f.name, imgData: "" });
+              state.data.evidenceItems.push({ category: cat, name: f.name, sourceFile: f.name, imgData: "" });
             }
+          } else {
+            state.data.evidenceItems.push({ category: cat, name: f.name, sourceFile: f.name, imgData: "" });
           }
+
+          // Extract actual exam questions from PDF / DOCX / scanned image and add to question bank
+          try {
+            const examText = await extractTextFromAnyFile(f);
+            if (examText && examText.trim().length > 15) {
+              const qs = extractExamQuestionsFromText(examText, f.name, cat);
+              if (qs.length) {
+                state.data.examQuestionBank.push(...qs);
+                extractedQCount += qs.length;
+              }
+            }
+          } catch (qErr) { console.warn("Exam question extraction skipped:", qErr); }
         } catch (err) {
-          state.data.evidenceItems.push({ category: cat, name: f.name, imgData: "" });
+          state.data.evidenceItems.push({ category: cat, name: f.name, sourceFile: f.name, imgData: "" });
         }
       }
+      const mappedCount = mapExamQuestionsToClos();
       renderAll();
-      showToast("أُضيفت النماذج والشواهد بنجاح إلى الملف الرابع.");
+      showToast(
+        extractedQCount > 0
+          ? `أُضيفت النماذج واستُخلص ${fmtNum(extractedQCount)} سؤالًا ورُبطت تلقائيًا بـ ${fmtNum(mappedCount)} من نواتج التعلم.`
+          : "أُضيفت النماذج والشواهد بنجاح إلى الملف الرابع."
+      );
       e.target.value = "";
     });
 
