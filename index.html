@@ -2104,30 +2104,76 @@
       for (let p = 1; p <= pdf.numPages; p++) {
         const page = await pdf.getPage(p);
         const tc = await page.getTextContent();
-        // Group items by Y coordinate (7pt tolerance keeps RTL student rows intact on one line!)
+        // Group items by Y coordinate (5pt tolerance keeps RTL student rows intact on one line)
         const rowsMap = new Map();
         for (const it of tc.items) {
           const str = (it.str || "").normalize("NFKC").trim();
           if (!str) continue;
           const yVal = it.transform ? it.transform[5] : 0;
           const xVal = it.transform ? it.transform[4] : 0;
-          // Find an existing row within 5pt of yVal
+          const wVal = Math.max(0, Number(it.width) || (str.length * 4));
           let matchedY = null;
           for (const existingY of rowsMap.keys()) {
             if (Math.abs(existingY - yVal) <= 5) { matchedY = existingY; break; }
           }
           const keyY = matchedY !== null ? matchedY : yVal;
           if (!rowsMap.has(keyY)) rowsMap.set(keyY, []);
-          rowsMap.get(keyY).push({ x: xVal, s: str });
+          rowsMap.get(keyY).push({ x: xVal, w: wVal, s: str });
         }
         const sortedYs = Array.from(rowsMap.keys()).sort((a, b) => b - a);
         for (const y of sortedYs) {
-          const items = rowsMap.get(y);
-          const joinedSample = items.map(i => i.s).join(" ");
+          const rawItems = rowsMap.get(y);
+          // Step A: Merge adjacent LTR numeric/ASCII runs (e.g. split "3","9","8"..."3" -> "398292633", "9","5" -> "95")
+          rawItems.sort((a, b) => a.x - b.x);
+          const mergedLtr = [];
+          for (const it of rawItems) {
+            const prev = mergedLtr[mergedLtr.length - 1];
+            const isAsciiNum = /^[0-9A-Za-z.%:+\-\/]+$/.test(it.s);
+            const prevIsAsciiNum = prev && /^[0-9A-Za-z.%:+\-\/]+$/.test(prev.s);
+            if (prev && isAsciiNum && prevIsAsciiNum) {
+              const gap = it.x - (prev.x + prev.w);
+              if (gap <= 2.6 && gap >= -4) {
+                prev.s += it.s;
+                prev.w = Math.max(prev.w, (it.x + it.w) - prev.x);
+                continue;
+              }
+            }
+            mergedLtr.push({ x: it.x, w: it.w, s: it.s });
+          }
+
+          const joinedSample = mergedLtr.map(i => i.s).join(" ");
           const hasArabic = /[\u0600-\u06FF]/.test(joinedSample);
-          // CRITICAL: Sort Arabic RTL lines Right-to-Left (largest X first) so Label precedes Value and Student ID precedes Grade!
-          items.sort((a, b) => hasArabic ? (b.x - a.x) : (a.x - b.x));
-          full += items.map(i => i.s).join(" ").replace(/\s+/g, " ").trim() + "\n";
+
+          let lineText = "";
+          if (hasArabic) {
+            // Sort Arabic RTL lines Right-to-Left (largest X first) and glue touching glyphs (gap <= 2.2pt) without space
+            mergedLtr.sort((a, b) => b.x - a.x);
+            for (let i = 0; i < mergedLtr.length; i++) {
+              const cur = mergedLtr[i];
+              if (i === 0) {
+                lineText = cur.s;
+              } else {
+                const prev = mergedLtr[i - 1];
+                const gap = prev.x - (cur.x + cur.w);
+                const bothArabic = /[\u0600-\u06FF]/.test(prev.s) && /[\u0600-\u06FF]/.test(cur.s);
+                const joiner = (bothArabic && gap <= 2.2 && gap >= -5) ? "" : " ";
+                lineText += joiner + cur.s;
+              }
+            }
+          } else {
+            // Pure LTR line
+            for (let i = 0; i < mergedLtr.length; i++) {
+              const cur = mergedLtr[i];
+              if (i === 0) {
+                lineText = cur.s;
+              } else {
+                const prev = mergedLtr[i - 1];
+                const gap = cur.x - (prev.x + prev.w);
+                lineText += (gap <= 2.2 && gap >= -4 ? "" : " ") + cur.s;
+              }
+            }
+          }
+          full += lineText.replace(/\s+/g, " ").trim() + "\n";
         }
       }
       if (full.replace(/\s+/g, "").length < 30 && window.Tesseract) {
@@ -2238,8 +2284,22 @@
         .replace(/\+\s*([A-D])/gi, "$1+")
       ).filter(Boolean);
 
-      const isVerticalCard = normLines.filter(l => /^التقدير\b|\bالتقدير$/.test(l)).length >= 2 ||
-                             (normLines.filter(l => /رقم الطالب/.test(l)).length >= 2 && normLines.filter(l => /المجموع/.test(l)).length >= 2);
+      const compactEq = (s) => s.replace(/\s+/g, "");
+      const hasGradeLabel = (s) => {
+        const c = compactEq(s);
+        return (c.includes("التقدير") || c.includes("ريدقتلا")) && !c.includes("توزيعالتقديرات");
+      };
+      const hasTotalLabel = (s) => {
+        const c = compactEq(s);
+        return c.includes("المجموع") || c.includes("عومجملا");
+      };
+      const hasStudentLabel = (s) => {
+        const c = compactEq(s);
+        return c.includes("رقمالطالب") || c.includes("تسلسل") || c.includes("لسلست");
+      };
+
+      const isVerticalCard = normLines.filter(hasGradeLabel).length >= 2 ||
+                             (normLines.filter(hasStudentLabel).length >= 2 && normLines.filter(hasTotalLabel).length >= 2);
       if (isVerticalCard) {
         const gradeTokenExact = /^([أابجد]\+|[أابجد]|هـ|ه|ح|ع|م|A\+|B\+|C\+|D\+|[A-DF]|DN|W)$/i;
         const cardCounts = { "A+": 0, "A": 0, "B+": 0, "B": 0, "C+": 0, "C": 0, "D+": 0, "D": 0, "F": 0, "DN": 0, "W": 0 };
@@ -2248,26 +2308,24 @@
 
         for (let i = 0; i < normLines.length; i++) {
           const cur = normLines[i];
-          // Check "المجموع" line for score (same line, prev line, or next line)
-          if (/المجموع/.test(cur)) {
+          if (hasTotalLabel(cur)) {
             let numFound = null;
             const mSame = cur.match(/(?:^|\s)(\d{1,3})(?:\s|$)/);
             if (mSame) numFound = Number(mSame[1]);
-            else if (i > 0 && /^\d{1,3}$/.test(normLines[i - 1])) numFound = Number(normLines[i - 1]);
-            else if (i + 1 < normLines.length && /^\d{1,3}$/.test(normLines[i + 1])) numFound = Number(normLines[i + 1]);
+            else if (i > 0 && /^\d{1,3}$/.test(compactEq(normLines[i - 1]))) numFound = Number(compactEq(normLines[i - 1]));
+            else if (i + 1 < normLines.length && /^\d{1,3}$/.test(compactEq(normLines[i + 1]))) numFound = Number(compactEq(normLines[i + 1]));
             if (numFound !== null && numFound >= 0 && numFound <= 100) cardScores.push(numFound);
           }
 
-          // Check "التقدير" line for grade (same line, prev line, or next line)
-          if (/التقدير/.test(cur) && !/توزيع التقديرات/.test(cur)) {
+          if (hasGradeLabel(cur)) {
             let rawTok = null;
-            const stripped = cur.replace(/التقدير/g, "").replace(/[:\-–]/g, "").trim();
+            const stripped = cur.replace(/التقدير|ريدقتلا/g, "").replace(/[:\-–]/g, "").replace(/\s+/g, "").trim();
             if (stripped && gradeTokenExact.test(stripped)) {
               rawTok = stripped;
-            } else if (i > 0 && gradeTokenExact.test(normLines[i - 1])) {
-              rawTok = normLines[i - 1];
-            } else if (i + 1 < normLines.length && gradeTokenExact.test(normLines[i + 1])) {
-              rawTok = normLines[i + 1];
+            } else if (i > 0 && gradeTokenExact.test(compactEq(normLines[i - 1]))) {
+              rawTok = compactEq(normLines[i - 1]);
+            } else if (i + 1 < normLines.length && gradeTokenExact.test(compactEq(normLines[i + 1]))) {
+              rawTok = compactEq(normLines[i + 1]);
             }
             if (rawTok) {
               const key = gmap[rawTok] || gmap[rawTok.toUpperCase()];
@@ -2282,31 +2340,40 @@
         }
       }
 
-      // Pass 2: General fallback parser for Excel / CSV / pasted text (normalize spaced "+ أ" -> "أ+")
-      const cleanText = text
-        .replace(/([أابجد])\s*\+/g, "$1+")
-        .replace(/\+\s*([أابجد])/g, "$1+")
-        .replace(/([A-D])\s*\+/gi, "$1+");
-
-      const tokenRules = [
-        { key: "A+", rx: /(?:^|[\s,;|])(?:A\+|أ\+)(?=$|[\s,;|])/gi },
-        { key: "B+", rx: /(?:^|[\s,;|])(?:B\+|ب\+)(?=$|[\s,;|])/gi },
-        { key: "C+", rx: /(?:^|[\s,;|])(?:C\+|ج\+)(?=$|[\s,;|])/gi },
-        { key: "D+", rx: /(?:^|[\s,;|])(?:D\+|د\+)(?=$|[\s,;|])/gi },
-        { key: "DN", rx: /(?:^|[\s,;|])(?:DN|محروم|ح)(?=$|[\s,;|])/gi },
-        { key: "W", rx: /(?:^|[\s,;|])(?:W|منسحب|ع)(?=$|[\s,;|])/gi },
-        { key: "A", rx: /(?:^|[\s,;|])(?:A|أ)(?=$|[\s,;|])/g },
-        { key: "B", rx: /(?:^|[\s,;|])(?:B|ب)(?=$|[\s,;|])/g },
-        { key: "C", rx: /(?:^|[\s,;|])(?:C|ج)(?=$|[\s,;|])/g },
-        { key: "D", rx: /(?:^|[\s,;|])(?:D|د)(?=$|[\s,;|])/g },
-        { key: "F", rx: /(?:^|[\s,;|])(?:F|هـ|راسب)(?=$|[\s,;|])/gi }
-      ];
+      // Pass 2: Safe fallback parser for Excel / CSV / pasted text (line-scoped so split-character prose never inflates counts!)
       let matched = 0;
-      tokenRules.forEach(tr => {
-        const m = cleanText.match(tr.rx);
-        if (m) { counts[tr.key] += m.length; matched += m.length; }
-      });
-      return { counts, matched, avg: "" };
+      const gradeCellExact = /^([أابجد]\+|[أابجد]|هـ|ه|ح|ع|م|محروم|منسحب|A\+|B\+|C\+|D\+|[A-DF]|DN|W)$/i;
+      for (const rawLine of normLines) {
+        if (/95-100|90-94|85-89|80-84|75-79|70-74|65-69|60-64|0-59/.test(rawLine)) continue;
+        // Skip lines that look like split single-letter Arabic noise (e.g. >= 5 single Arabic letters on one line)
+        const singleAr = rawLine.split(/\s+/).filter(t => /^[\u0600-\u06FF]$/.test(t)).length;
+        if (singleAr >= 4) continue;
+
+        // Check tabular cells (CSV / TSV / semicolon / pipe) or standalone grade line
+        const cells = rawLine.split(/[\t,;|]+/).map(c => c.trim()).filter(Boolean);
+        let foundInLine = false;
+        for (let ci = cells.length - 1; ci >= 0; ci--) {
+          if (gradeCellExact.test(cells[ci])) {
+            const key = gmap[cells[ci]] || gmap[cells[ci].toUpperCase()];
+            if (key) { counts[key]++; matched++; foundInLine = true; break; }
+          }
+        }
+        if (foundInLine) continue;
+
+        // Or space-separated line ending/starting with a grade token next to a 2-3 digit score
+        const mEnd = rawLine.match(/\b(\d{2,3})\s+([أابجد]\+|[أابجد]|هـ|A\+|B\+|C\+|D\+|[A-DF])\s*$/i);
+        if (mEnd) {
+          const key = gmap[mEnd[2]] || gmap[mEnd[2].toUpperCase()];
+          if (key) {
+            counts[key]++; matched++;
+            const v = Number(mEnd[1]);
+            if (v >= 0 && v <= 100) scores.push(v);
+          }
+        }
+      }
+
+      const avg = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : "";
+      return { counts, matched, avg };
     }
 
     function parseSurveyRowsFromText(rawText) {
