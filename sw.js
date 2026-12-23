@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quality-reports-pwa-v2';
+const CACHE_NAME = 'quality-reports-pwa-v5';
 const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {

@@ -385,7 +385,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-extrabold text-[#0D4A3E] leading-tight truncate">منصة تقارير جودة المقررات</h1>
-          <p class="text-[11px] sm:text-xs text-[#6B7571] truncate">🔒 معالجة محلية آمنة داخل جهازك</p>
+          <p class="text-[11px] sm:text-xs text-[#6B7571] truncate">🔒 معالجة محلية آمنة داخل جهازك <span class="inline-block mr-1 px-1.5 py-0.2 rounded-md bg-[#E3F2EE] text-[#0D4A3E] font-extrabold text-[10px]">تحديث v2.5</span></p>
         </div>
       </div>
 
@@ -435,6 +435,7 @@
           <button id="btnClearSessionModal" type="button" class="w-full text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-2 rounded-xl font-extrabold transition">
             🗑 مسح بيانات الجلسة بالكامل
           </button>
+          <div class="text-center text-[10px] text-slate-400 font-bold pt-1 border-t border-[#F0ECE3]">إصدار المنصة: v2.5</div>
         </div>
       </div>
     </div>
@@ -1563,7 +1564,9 @@
         .replace(/لل?امل/g, "للم")
         .replace(/(^|[\s:،(])امل([\u0621-\u064A])/g, "$1الم$2")
         .replace(/سالم/g, "سلام")
-        .replace(/الال/g, "للا");
+        .replace(/الال/g, "للا")
+        .replace(/ا{2,}ة/g, "ة")
+        .replace(/ا{3,}/g, "ا");
     }
 
     function cleanExtractedVal(v) {
@@ -1695,7 +1698,7 @@
         const hdrStrat = items.find(it => /استراتيجيات|التدريس/.test(it.s) && it.x >= pageW * 0.25 && it.x <= pageW * 0.50);
         const hdrEval = items.find(it => /التقييم/.test(it.s) && it.x <= pageW * 0.35);
         if (hdrId) xIdMin = Math.max(pageW * 0.76, hdrId.x - 16);
-        if (hdrPlo) xCloMin = Math.max(pageW * 0.50, hdrPlo.x + 28);
+        if (hdrPlo) xCloMin = Math.max(pageW * 0.12, hdrPlo.x + 28);
         if (hdrPlo && hdrStrat) xPloMin = Math.max(pageW * 0.475, Math.min(xCloMin - 15, (hdrPlo.x + hdrStrat.x) / 2 + 18));
         if (hdrStrat && hdrEval) xStratMin = Math.min(xPloMin - 20, (hdrStrat.x + hdrEval.x) / 2 + 10);
 
@@ -1733,10 +1736,23 @@
           }
 
           const band = items.filter(it => it.y >= yBot && it.y <= yTop);
-          const cloText = cleanCloSentence(joinCol(band.filter(it => it.x >= xCloMin && it.x < xIdMin)));
+          let cloText = cleanCloSentence(joinCol(band.filter(it => it.x >= xCloMin && it.x < xIdMin)));
           if (cloText.length < 6) continue;
-          const ploRaw = joinCol(band.filter(it => it.x >= xPloMin && it.x < xCloMin));
+          let ploRaw = joinCol(band.filter(it => it.x >= xPloMin && it.x < xCloMin));
           const evalRaw = joinCol(band.filter(it => it.x < xStratMin));
+
+          // If PLO code (e.g. ع 2, م 4, ق 2) landed inside cloText due to variable table widths, extract & strip it cleanly
+          const inlinePloRx = /(?:^|\s)([عمق]\s*[1-9]|[1-9]\s*[عمق])(?=$|\s|[.،؛:])/;
+          if (!/[عمق]\s*[1-9]|[1-9]\s*[عمق]/.test(ploRaw)) {
+            const mIn = cloText.match(inlinePloRx);
+            if (mIn) {
+              ploRaw = mIn[1];
+              cloText = cloText.replace(inlinePloRx, " ").replace(/\s+/g, " ").trim();
+            }
+          } else {
+            // Strip duplicate inline PLO token if also present
+            cloText = cloText.replace(inlinePloRx, " ").replace(/\s+/g, " ").trim();
+          }
 
           seen.add(anc.id);
           found.push({
@@ -2010,11 +2026,12 @@
       return mappedClos;
     }
 
-    function extractCourseMetadataFromText(rawText, fileName = "") {
+    function extractCourseMetadataFromText(rawText, fileName = "", allowClos = true) {
       const m = state.data.meta;
       const text = fixArabicPdfLigatures(normalizeDigitsToAscii(rawText));
       const normFile = normalizeDigitsToAscii(fileName);
       const extractedFields = [];
+      const lines = text.split(/\r?\n/).map(l => l.replace(/\s+/g, " ").trim()).filter(Boolean);
 
       const setIfFound = (key, label, val) => {
         val = cleanExtractedVal(val);
@@ -2026,11 +2043,11 @@
         }
       };
 
-      const stopRe = /(?:رمز المقرر|رقم المقرر|القسم العلمي|البرنامج الأكاديمي|البرنامج|الكلية|المؤسسة|العام الدراسي|الفصل الدراسي|أستاذ المقرر|اسم أستاذ المقرر|منسق المقرر|عدد الشعب|الشعبة|مكان تقديم|تاريخ إعداد|نسخة التوصيف|اسم رئيس القسم|رئيس القسم|التوقيع|المقر الرئيسي|النشاط|الدرجة)/;
+      const stopRe = /(?:رمز المقرر|رقم المقرر|القسم العلمي|البرنامج الأكاديمي|البرنامج|الكلية|المؤسسة|العام الدراسي|الفصل الدراسي|أستاذ المقرر|اسم أستاذ المقرر|منسق المقرر|عدد الشعب|الشعبة|مكان تقديم|تاريخ إعداد|نسخة التوصيف|اسم رئيس القسم|رئيس القسم|التوقيع|المقر الرئيسي|النشاط|الدرجة|رقم المحاضر|الزمن|الدرجة الكلية)/;
 
-      function grabLine(labelRegex, maxLen = 68) {
-        const lines = text.split(/\r?\n/);
-        for (const line of lines) {
+      function grabLine(labelRegex, maxLen = 68, exactLabelOnlyRx = null) {
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
           const match = line.match(labelRegex);
           if (match && match[1]) {
             let val = cleanExtractedVal(match[1]);
@@ -2038,23 +2055,60 @@
             val = cleanExtractedVal(val);
             if (val && val.length <= maxLen) return val;
           }
+          // Vertical label/value layout: label alone on line i, value on line i+1
+          if (exactLabelOnlyRx && exactLabelOnlyRx.test(line) && i + 1 < lines.length) {
+            const nxt = cleanExtractedVal(lines[i + 1].split(stopRe)[0].trim());
+            if (nxt && nxt.length >= 2 && nxt.length <= maxLen && !exactLabelOnlyRx.test(nxt)) return nxt;
+          }
         }
         return "";
       }
 
-      // Now that PDF lines are sorted Right-to-Left (b.x - a.x), every label is on the RIGHT and its exact value follows on the LEFT!
-      setIfFound("courseName", "اسم المقرر", grabLine(/(?:اسم المقرر|المقرر الدراسي|عنوان المقرر)\s*[:：]?\s*(.+)/, 60));
-      setIfFound("courseCode", "رمز المقرر", grabLine(/(?:رمز المقرر|رقم المقرر|الرمز والرقم)\s*[:：]?\s*(.+)/, 40));
-      setIfFound("program", "البرنامج الأكاديمي", grabLine(/(?:البرنامج الأكاديمي|البرنامج)\s*[:：]?\s*(.+)/, 65));
-      setIfFound("dept", "القسم العلمي", grabLine(/(?:القسم العلمي|القسم)\s*[:：]\s*(.+)/, 60) || grabLine(/القسم العلمي\s+(.+)/, 60));
-      setIfFound("college", "الكلية", grabLine(/الكلية\s*[:：]?\s*(.+)/, 65));
-      setIfFound("institution", "المؤسسة", grabLine(/المؤسسة\s*[:：]?\s*(.+)/, 70) || grabLine(/(الجامعة\s+الإسلامية(?:\s+بالمدينة\s+المنورة)?)/, 70));
-      setIfFound("instructor", "أستاذ المقرر", grabLine(/(?:اسم\s+)?أستاذ المقرر\s*[:：]?\s*(.+)/, 60) || grabLine(/(?:عضو هيئة التدريس|مدرس المقرر)\s*[:：]?\s*(.+)/, 60));
-      setIfFound("coordinator", "منسق المقرر", grabLine(/منسق المقرر\s*[:：]?\s*(.+)/, 60));
+      // Extract course metadata from ANY uploaded file (Spec, Grades, Survey, or Exam Samples)
+      setIfFound("courseName", "اسم المقرر", grabLine(/(?:اسم المقرر|المقرر الدراسي|عنوان المقرر|المادة)\s*[:：]?\s*(.+)/, 60, /^(?:اسم المقرر|المقرر الدراسي|عنوان المقرر)\s*[:：]?$/));
+      setIfFound("courseCode", "رمز المقرر", grabLine(/(?:رمز المقرر|رقم المقرر|الرمز والرقم)\s*[:：]?\s*(.+)/, 40, /^(?:رمز المقرر|رقم المقرر)\s*[:：]?$/));
+      setIfFound("program", "البرنامج الأكاديمي", grabLine(/(?:البرنامج الأكاديمي|البرنامج)\s*[:：]?\s*(.+)/, 65, /^(?:البرنامج الأكاديمي|البرنامج)\s*[:：]?$/));
+      setIfFound("dept", "القسم العلمي", grabLine(/(?:القسم العلمي|القسم)\s*[:：]\s*(.+)/, 60) || grabLine(/القسم العلمي\s+(.+)/, 60, /^(?:القسم العلمي|القسم)\s*[:：]?$/));
+      setIfFound("college", "الكلية", grabLine(/الكلية\s*[:：]?\s*(.+)/, 65, /^الكلية\s*[:：]?$/));
+      setIfFound("institution", "المؤسسة", grabLine(/المؤسسة\s*[:：]?\s*(.+)/, 70, /^المؤسسة\s*[:：]?$/) || grabLine(/(الجامعة\s+الإسلامية(?:\s+بالمدينة\s+المنورة)?)/, 70));
+
+      // Broad instructor name extraction across all document types
+      let instVal =
+        grabLine(/(?:اسم\s+)?(?:أستاذ المقرر|أستاذ المادة|مدرس المقرر|المدرس|عضو هيئة التدريس|المحاضر|دكتور المقرر|إعداد الأستاذ|إعداد الدكتور)\s*[:：]?\s*(.+)/, 60, /^(?:اسم\s+)?(?:أستاذ المقرر|أستاذ المادة|مدرس المقرر|المدرس|عضو هيئة التدريس|المحاضر)\s*[:：]?$/) ||
+        "";
+
+      // Academic Portal header pattern (name right above "الفصل ... للعام الجامعي" when "رقم المحاضر" is present)
+      if (!instVal && /رقم المحاضر/.test(text)) {
+        for (let i = 1; i < Math.min(lines.length, 15); i++) {
+          if (/الفصل\s+(?:الأول|الثاني|الثالث|الصيفي)\s+للعام\s+الجامعي/.test(lines[i])) {
+            const cand = cleanExtractedVal(lines[i - 1]);
+            const words = cand.split(/\s+/).filter(w => /^[\u0600-\u06FF.]+$/.test(w));
+            if (words.length >= 2 && words.length <= 6 && !/النظام|الأكاديمي|بوابة|الجامعة|الكلية|القسم/.test(cand)) {
+              instVal = cand;
+              break;
+            }
+          }
+        }
+      }
+
+      // Exam/cover sheet title prefix pattern (e.g. "أ.د. ..." or "د. ..." on first 20 lines)
+      if (!instVal) {
+        for (let i = 0; i < Math.min(lines.length, 25); i++) {
+          const dm = lines[i].match(/(?:^|\s)((?:أ\s*\.\s*د|د|أ)\s*[./]\s*[\u0600-\u06FF]+(?:\s+[\u0600-\u06FF]+){1,4})(?=$|\s|[:،\-])/);
+          if (dm && dm[1] && !/الاختبار|السؤال|الدرجة|المقرر|الطالب/.test(dm[1])) {
+            instVal = dm[1].trim();
+            break;
+          }
+        }
+      }
+      setIfFound("instructor", "أستاذ المقرر", instVal);
+
+      setIfFound("coordinator", "منسق المقرر", grabLine(/منسق المقرر\s*[:：]?\s*(.+)/, 60, /^منسق المقرر\s*[:：]?$/));
 
       const yearVal = grabLine(/(?:العام الدراسي|العام الجامعي)\s*[:：]?\s*(.+)/, 25)
         || (text.match(/(14[345]\d)\s*\/\d{1,2}\/\d{1,2}/) || [])[1]
         || (text.match(/(14[345]\d\s*هـ)/) || [])[1]
+        || (text.match(/للعام\s+الجامعي\s+(14[345]\d)/) || [])[1]
         || "";
       if (yearVal) {
         const cleanY = /^\d{4}$/.test(yearVal.trim()) ? yearVal.trim() + "هـ" : yearVal.trim();
@@ -2065,10 +2119,10 @@
 
       // Auto-detect section numbers from BOTH file text and file name
       const secCandidates = new Set(m.sectionsList || []);
-      [text, normFile].forEach(src => {
+      [text, normFile].forEach(srcStr => {
         const rx = /(?:الشعبة|شعبة|قاعة|section|sec)\s*[:：\-_#]?\s*\(?(\d{2,5})\)?/gi;
         let sm;
-        while ((sm = rx.exec(src)) !== null) {
+        while ((sm = rx.exec(srcStr)) !== null) {
           const num = sm[1];
           if (!/^14[345]\d$/.test(num) && !/^20[23]\d$/.test(num)) {
             secCandidates.add(num);
@@ -2079,8 +2133,10 @@
       m.sectionsList = Array.from(secCandidates);
       if (m.sectionsList.length > prevLen) extractedFields.push(`الشعب (${m.sectionsList.length})`);
 
-      const cloCount = extractClosFromSpecText(rawText);
-      if (cloCount > 0) extractedFields.push(`${cloCount} نواتج تعلم`);
+      if (allowClos) {
+        const cloCount = extractClosFromSpecText(rawText);
+        if (cloCount > 0) extractedFields.push(`${cloCount} نواتج تعلم`);
+      }
 
       return extractedFields;
     }
@@ -3498,7 +3554,7 @@
         let text = "";
         try {
           text = await extractTextFromAnyFile(f);
-          extractCourseMetadataFromText(text, f.name);
+          extractCourseMetadataFromText(text, f.name, false);
           const parsed = parseGradesFromTokens(text);
           // Replace if same filename uploaded again (prevents accidental double-counting)
           const existingIdx = state.data.uploads.gradeFiles.findIndex(gf => gf.name === f.name);
@@ -3533,7 +3589,7 @@
         let text = "";
         try {
           text = await extractTextFromAnyFile(f);
-          extractCourseMetadataFromText(text, f.name);
+          extractCourseMetadataFromText(text, f.name, false);
           const parsed = parseSurveyRowsFromText(text);
           if (!state.data.uploads.surveyFiles) state.data.uploads.surveyFiles = [];
           if (parsed.rows.length >= 5) {
@@ -3600,6 +3656,7 @@
           try {
             const examText = await extractTextFromAnyFile(f);
             if (examText && examText.trim().length > 15) {
+              extractCourseMetadataFromText(examText, f.name, false);
               const qs = extractExamQuestionsFromText(examText, f.name, cat);
               if (qs.length) {
                 state.data.examQuestionBank.push(...qs);
