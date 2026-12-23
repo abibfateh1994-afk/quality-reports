@@ -2775,8 +2775,14 @@
         ? `بدأ المقرر ${fmtNum(gs.started)} طالبًا (${escHtml(secSummary)})، وأنهى المقرر واختبر ${fmtNum(gs.tested)} طالبًا، ونجح منهم ${fmtNum(gs.passed)} طالبًا بنسبة نجاح ${fmtFixed(gs.passRateTested, 1)}% من المختبرين (${fmtFixed(gs.passRateStarted, 1)}% من إجمالي المسجلين)، وبلغ عدد المنسحبين ${fmtNum(g("W"))} والمحرومين ${fmtNum(g("DN"))}.`
         : "أضف كشوف الدرجات في الخطوة ١ ليتم توليد التعليق الإحصائي على نتائج الطلاب تلقائيًا.";
 
+      const satPct = (ss.satItem && ss.satItem.pos > 0) ? ss.satItem.pos : ss.overallPos;
+      const strengthList = (d.evalStrengths && d.evalStrengths.length) ? d.evalStrengths : (ss.totalN > 0 ? generateAutoStrengths(d) : []);
+      const strengthLabels = strengthList.slice(0, 3).map(st => {
+        const raw = (typeof st === "string") ? st : (st && (st.title || st.body || ""));
+        return String(raw).replace(/^[٠-٩0-9]+\s*[-–.)]\s*/, "").replace(/:\s*$/, "").trim();
+      }).filter(Boolean);
       const evalSummaryText = ss.totalN > 0
-        ? `بلغ إجمالي الطلاب المشاركين في استبانة تقييم جودة المقرر ${fmtNum(ss.totalN)} طالبًا، بمتوسط عام ${fmtFixed(ss.overallMean, 2)} من ${fmtNum(5)} (وزن نسبي ${fmtFixed(ss.overallWeight, 1)}%)، وبلغت نسبة الرضا العام عن جودة المقرر ${fmtFixed(ss.overallSat, 1)}%. أبرز نقاط القوة: ${(d.evalStrengths || []).slice(0, 2).join("؛ ")}.`
+        ? `بلغ إجمالي الطلاب المشاركين في استبانة تقييم جودة المقرر ${fmtNum(ss.totalN)} طالبًا، بمتوسط عام ${fmtFixed(ss.overallMean, 2)} من ${fmtNum(5)} (وزن نسبي ${fmtFixed(ss.overallRel, 1)}%)، وبلغت نسبة الرضا العام عن جودة المقرر ${fmtFixed(satPct, 1)}%.${strengthLabels.length ? ` أبرز نقاط القوة: ${strengthLabels.join("؛ ")}.` : ""}`
         : "ارفع ملف تقييم الطلاب من «أكاديمي» في الخطوة ١ لتظهر خلاصة التقييم العام تلقائيًا هنا.";
 
       return `
